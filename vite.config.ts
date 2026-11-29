@@ -13,5 +13,9 @@ export default defineConfig({
 		svgr(),
 	],
 
+	server: {
+		// Detect Windows-side file edits when Vite runs in WSL.
+		watch: { usePolling: true },
+	},
 	assetsInclude: ['**/*.xlsx'],
 });
