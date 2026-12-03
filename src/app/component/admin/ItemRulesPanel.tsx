@@ -1,6 +1,6 @@
 import { AdminCollapseButton } from './AdminCollapseHeading';
 import { useState } from 'react';
-import { ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowUp, ArrowDown, Pencil, Trash2 } from 'lucide-react';
 import { fieldLabel } from '../../constants/fieldRegistry.constant';
 import {
 	FILTER_OPERATORS,
@@ -135,65 +135,73 @@ export function ItemRulesPanel({
 								id={`item-rule-${rule.id}`}
 								className='rounded-xl bg-button-focus-bg p-3'
 							>
-								<div className='flex flex-wrap items-center gap-2'>
-									<b className='min-w-0 flex-1 break-words'>
+								<div className='flex min-w-0 flex-col gap-2'>
+									<b className='block w-full min-w-0 break-words [overflow-wrap:anywhere]'>
 										{index + 1}. {rule.name}
 									</b>
-									<Switch
-										checked={rule.enabled}
-										disabled={saving || disabled}
-										label={<span className='text-xs'>Etkin</span>}
-										onChange={(enabled) => {
-											void persist(
-												rules.map((item) =>
-													item.id === rule.id ? { ...item, enabled } : item,
-												),
-											);
-										}}
-									/>
-									<button
-										type='button'
-										aria-label={`${rule.name} önceliğini artır`}
-										className={buttonClass}
-										disabled={index === 0}
-										onClick={() => move(index, -1)}
-									>
-										<ArrowUp size={14} />
-									</button>
-									<button
-										type='button'
-										aria-label={`${rule.name} önceliğini azalt`}
-										className={buttonClass}
-										disabled={index === rules.length - 1}
-										onClick={() => move(index, 1)}
-									>
-										<ArrowDown size={14} />
-									</button>
-									<button
-										type='button'
-										className={buttonClass}
-										onClick={() => {
-											setEditingId(rule.id);
-											setName(rule.name);
-											setConditions(
-												rule.conditions.map((condition) => ({
-													...newFilterCondition(),
-													...condition,
-												})),
-											);
-											setActions(rule.actions.map((action) => ({ ...action })));
-											setError('');
-										}}
-									>
-										Düzenle
-									</button>
-									<button
-										type='button'
-										className={buttonClass}
-										onClick={() => setDeleting(rule)}
-									>
-										Sil
-									</button>
+									<div className='flex flex-wrap items-center gap-2'>
+										<Switch
+											checked={rule.enabled}
+											disabled={saving || disabled}
+											label={<span className='text-xs'>Etkin</span>}
+											onChange={(enabled) => {
+												void persist(
+													rules.map((item) =>
+														item.id === rule.id ? { ...item, enabled } : item,
+													),
+												);
+											}}
+										/>
+										<button
+											type='button'
+											aria-label={`${rule.name} önceliğini artır`}
+											className={buttonClass}
+											disabled={index === 0}
+											onClick={() => move(index, -1)}
+										>
+											<ArrowUp size={14} />
+										</button>
+										<button
+											type='button'
+											aria-label={`${rule.name} önceliğini azalt`}
+											className={buttonClass}
+											disabled={index === rules.length - 1}
+											onClick={() => move(index, 1)}
+										>
+											<ArrowDown size={14} />
+										</button>
+										<button
+											type='button'
+											className='rounded p-1 hover:bg-button-hover-bg'
+											title='Düzenle'
+											aria-label={`${rule.name} düzenle`}
+											onClick={() => {
+												setEditingId(rule.id);
+												setName(rule.name);
+												setConditions(
+													rule.conditions.map((condition) => ({
+														...newFilterCondition(),
+														...condition,
+													})),
+												);
+												setActions(
+													rule.actions.map((action) => ({ ...action })),
+												);
+												setError('');
+											}}
+										>
+											<Pencil className='h-3.5 w-3.5' aria-hidden />
+										</button>
+										<button
+											type='button'
+											className='rounded p-1 hover:bg-button-hover-bg'
+											title='Sil'
+											aria-label={`${rule.name} sil`}
+											onClick={() => setDeleting(rule)}
+										>
+											<Trash2 className='h-3.5 w-3.5' aria-hidden />
+										</button>
+									</div>
 								</div>
 								<p className='mt-2 text-xs opacity-70'>
 									{rule.conditions

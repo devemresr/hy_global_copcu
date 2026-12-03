@@ -316,7 +316,7 @@ export function SideBySideEditor({
 															aria-label={`${type} ${group.label} ${group.currency} uygula`}
 															disabled={busy || !plan?.items.length}
 															onClick={() => plan && requestApply([plan])}
-															className='w-full rounded bg-button-focus-bg px-3 py-2 disabled:opacity-40 sm:w-auto'
+															className='inline-flex w-fit rounded bg-button-focus-bg px-3 py-1.5 disabled:opacity-40'
 														>
 															Uygula
 														</button>
@@ -364,7 +364,7 @@ export function SideBySideEditor({
 						type='button'
 						disabled={busy || !plans.length || invalidDraft}
 						onClick={() => requestApply(plans)}
-						className='w-full rounded-xl bg-button-focus-bg px-3 py-2 text-sm font-medium disabled:opacity-40 sm:w-auto sm:self-end'
+						className='w-fit self-start rounded-xl bg-button-focus-bg px-3 py-1.5 text-sm font-medium disabled:opacity-40 sm:self-end'
 					>
 						{saving ? 'Uygulanıyor...' : `Tümünü uygula (${affected} ürün)`}
 					</button>

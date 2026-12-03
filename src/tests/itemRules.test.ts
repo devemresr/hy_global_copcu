@@ -238,6 +238,37 @@ describe('new item rule defaults', () => {
 });
 
 describe('rules panel', () => {
+	it('uses accessible edit and delete icons beneath the rule name', () => {
+		setup();
+		const onChange = vi.fn();
+		act(() =>
+			root!.render(createElement(ItemRulesPanel, { rules: [rule], onChange })),
+		);
+		act(() =>
+			container.querySelector<HTMLButtonElement>('section > button')!.click(),
+		);
+		const row = container.querySelector('ol > li')!;
+		const name = row.querySelector('b')!;
+		const edit = row.querySelector<HTMLButtonElement>(
+			`[aria-label="${rule.name} düzenle"]`,
+		)!;
+		const remove = row.querySelector<HTMLButtonElement>(
+			`[aria-label="${rule.name} sil"]`,
+		)!;
+		expect(name.nextElementSibling?.contains(edit)).toBe(true);
+		expect(edit.textContent).toBe('');
+		expect(remove.textContent).toBe('');
+		act(() => edit.click());
+		expect(
+			container.querySelector<HTMLInputElement>(
+				'input[placeholder="Örn. PA modelleri için fiyat"]',
+			)!.value,
+		).toBe(rule.name);
+		act(() => remove.click());
+		expect(container.querySelector('[role="dialog"]')?.textContent).toContain(
+			rule.name,
+		);
+	});
 	it('builds a validated rule with the shared filters and field editor', async () => {
 		setup();
 		const onChange = vi.fn();
