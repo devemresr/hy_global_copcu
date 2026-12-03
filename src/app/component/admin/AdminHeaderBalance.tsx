@@ -15,7 +15,7 @@ export function AdminHeaderBalance() {
 	const balance = useFinance({}, 1, 1, !hidden);
 	const amount = balance.data?.balance;
 	return (
-		<div className='inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-border px-2 py-1 text-xs text-text'>
+		<div className='inline-flex h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border border-border px-2 py-1 text-xs text-text'>
 			<Wallet size={15} className='shrink-0' aria-hidden />
 			<span className='min-w-0 break-words tabular-nums'>
 				Bakiye:{' '}

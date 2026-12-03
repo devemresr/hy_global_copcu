@@ -1,21 +1,29 @@
 import CancelIcon from '../assets/icons/icons8-cancel.svg?react';
 import '../App.css';
 import { PAGE_PATHS } from '../constants/pagePaths.constant';
+import type { ReactNode } from 'react';
 
 export type sideBarDisplayMode = 'push' | 'overlay';
 interface SidebarProps {
 	isOpen: boolean;
 	mode: sideBarDisplayMode;
 	onClose: () => void;
+	mobileAdminActions?: ReactNode;
 }
 
-export function Sidebar({ isOpen, mode, onClose }: SidebarProps) {
+export function Sidebar({
+	isOpen,
+	mode,
+	onClose,
+	mobileAdminActions,
+}: SidebarProps) {
 	if (mode === 'push') {
 		// Sticky at viewport height so it covers the screen at any scroll
 		// position, instead of ending after the first screenful. Contents keep
 		// a fixed w-64 so nothing reflows while the width animates to 0.
 		return (
 			<aside
+				inert={!isOpen}
 				className={`bg-sidebar-bg sticky top-0 h-screen self-start shrink-0 overflow-hidden transition-all duration-600 ease-in-out flex flex-col
           ${isOpen ? 'w-64' : 'w-0'}`}
 			>
@@ -48,7 +56,8 @@ export function Sidebar({ isOpen, mode, onClose }: SidebarProps) {
           ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
 			/>
 			<aside
-				className={`fixed top-0 left-0 h-full w-64 bg-sidebar-bg z-50 shadow-xl
+				inert={!isOpen}
+				className={`fixed top-0 left-0 h-dvh w-64 overflow-y-auto bg-sidebar-bg z-50 shadow-xl
           transform transition-transform duration-600 ease-in-out flex flex-col
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
 			>
@@ -69,6 +78,11 @@ export function Sidebar({ isOpen, mode, onClose }: SidebarProps) {
 					<a href={PAGE_PATHS.INFO}>Kaynaklar</a>
 					<a href={PAGE_PATHS.ABOUT}>Hakkımızda</a>
 				</nav>
+				{mobileAdminActions && (
+					<div className='mt-auto flex shrink-0 items-center justify-between gap-3 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:hidden'>
+						{mobileAdminActions}
+					</div>
+				)}
 			</aside>
 		</>
 	);

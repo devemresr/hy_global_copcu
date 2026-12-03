@@ -14,6 +14,10 @@ const SIDEBAR_ANIMATION_TARGET_DURATION = 0.9;
 import { ThemeContext, type Theme } from '../hooks/useTheme';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { ErrorBoundary } from 'react-error-boundary';
+import { useLocation } from 'react-router';
+import { PAGE_PATHS } from '../constants/pagePaths.constant';
+import { ThemeToggle } from './ThemeToggle';
+import { AdminLogoutButton } from './admin/AdminLogoutButton';
 
 function SmallFallback() {
 	return (
@@ -30,6 +34,10 @@ function getInitialTheme(): Theme {
 export function Layout({ children }: { children: React.ReactNode }) {
 	const [isOpenSidebar, setSidebar] = useState(false);
 	const { width } = useWindowSize();
+	const { pathname } = useLocation();
+	const isAdminPage =
+		pathname === PAGE_PATHS.ADMIN ||
+		pathname.startsWith(PAGE_PATHS.ADMIN + '/');
 	const sidebarMode = width >= PUSH_BREAKPOINT ? 'push' : 'overlay';
 	const [theme, setTheme] = useState<Theme>(getInitialTheme);
 	useLayoutEffect(() => {
@@ -76,6 +84,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
 					isOpen={isOpenSidebar}
 					mode={sidebarMode}
 					onClose={handleCloseSidebar}
+					mobileAdminActions={
+						isAdminPage && width < 640 ? (
+							<>
+								<ThemeToggle setTheme={setTheme} />
+								<AdminLogoutButton />
+							</>
+						) : undefined
+					}
 				/>
 
 				<div className='flex w-0 min-w-0 flex-1 flex-col'>
