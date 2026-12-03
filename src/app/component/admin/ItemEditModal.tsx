@@ -112,7 +112,9 @@ export function ItemEditModal({
 			: { item: draft, sources: {} };
 	const values = resolved.item;
 	const fields = EDITABLE_FIELD_KEYS.filter(
-		(field) => mode !== 'create' || !PRODUCT_FIELDS.has(field),
+		(field) =>
+			(mode !== 'create' || !PRODUCT_FIELDS.has(field)) &&
+			(field !== 'tooltipText' || !product.requiresMemorySize),
 	);
 	function updateField(field: EditableField, value: string | number | null) {
 		if (isSaving || (resolved.sources[field] && !overrides.has(field))) return;
@@ -331,6 +333,19 @@ export function ItemEditModal({
 											</button>
 										))}
 									</div>
+								) : field === 'tooltipText' ? (
+									<textarea
+										id={id}
+										rows={3}
+										maxLength={2000}
+										value={values.tooltipText ?? ''}
+										disabled={locked || isSaving}
+										aria-describedby={rule ? `${id}-rule` : undefined}
+										onChange={(event) =>
+											updateField(field, event.target.value || null)
+										}
+										className='rounded-xl bg-button-bg px-2 py-1.5 disabled:opacity-60'
+									/>
 								) : options ? (
 									<select
 										id={id}

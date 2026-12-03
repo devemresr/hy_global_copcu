@@ -64,6 +64,7 @@ const EMPTY_ITEM: EditableInventoryItem = {
 function toEditable(record: ItemDto): EditableInventoryItem {
 	const {
 		model,
+		tooltipText,
 		bellekTipi,
 		depolama,
 		depolamaBirimi,
@@ -74,6 +75,7 @@ function toEditable(record: ItemDto): EditableInventoryItem {
 	} = record;
 	return {
 		model,
+		tooltipText: tooltipText ?? null,
 		bellekTipi,
 		depolama: depolama ?? null,
 		depolamaBirimi,

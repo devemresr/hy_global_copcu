@@ -23,6 +23,7 @@ export type StorageUnit = z.infer<typeof storageUnitSchema>;
 // has to re-parse a unit out of text.
 export const editableInventoryItemSchema = z.object({
 	model: z.string().trim().min(1, 'Model boş olamaz'),
+	tooltipText: z.string().trim().max(2000).nullable().optional(),
 	bellekTipi: z.string().trim().min(1).nullable().optional(),
 	depolama: z
 		.number({ invalid_type_error: 'Geçerli bir depolama girin' })

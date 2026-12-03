@@ -55,6 +55,7 @@ export function OtherProductsTable({
 					setError('');
 					setDraft({
 						model: item.model,
+						tooltipText: item.tooltipText ?? null,
 						bellekTipi: item.bellekTipi,
 						depolama: null,
 						depolamaBirimi: 'GB',

@@ -77,11 +77,9 @@ export function OtherProductsList<
 										<td className='p-2'>
 											<span className='inline-flex items-center gap-1'>
 												{item.model}
-												{showModelInfo && (
+												{showModelInfo && item.tooltipText?.trim() && (
 													<InfoTooltip label={`${item.model} model bilgisi`}>
-														Bu ürünün farklı modelleri arasında ayrım
-														yapmıyoruz. Örneğin iPhone 10 ve iPhone 14 aynı ürün
-														olarak değerlendirilir.
+														{item.tooltipText.trim()}
 													</InfoTooltip>
 												)}
 											</span>

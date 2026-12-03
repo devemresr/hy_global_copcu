@@ -37,6 +37,7 @@ export type FieldMeta = {
 
 export const FIELD_REGISTRY = {
 	model: { label: 'Model', kind: 'string' },
+	tooltipText: { label: 'Bilgi metni (isteğe bağlı)', kind: 'string' },
 	bellekTipi: { label: 'Bellek Türü', kind: 'string' },
 	depolama: {
 		label: 'Depoloma',

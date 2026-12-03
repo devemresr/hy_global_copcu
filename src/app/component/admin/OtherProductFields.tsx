@@ -87,6 +87,22 @@ export function OtherProductFields({
 					))}
 				</select>
 			</label>
+			<label className='min-w-0 text-sm sm:col-span-2 lg:col-span-4'>
+				Bilgi metni (isteğe bağlı)
+				<textarea
+					className={input}
+					rows={3}
+					maxLength={2000}
+					value={value.tooltipText ?? ''}
+					disabled={disabled}
+					onChange={(event) =>
+						onChange({ ...value, tooltipText: event.target.value || null })
+					}
+				/>
+				<span className='mt-1 block text-xs opacity-60'>
+					Boş bırakırsanız ürünün yanında bilgi simgesi gösterilmez.
+				</span>
+			</label>
 		</div>
 	);
 }

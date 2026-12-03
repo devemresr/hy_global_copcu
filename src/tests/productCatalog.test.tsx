@@ -89,6 +89,77 @@ function change(input: HTMLInputElement, value: string) {
 	});
 }
 describe('non-memory product catalog', () => {
+	it.each([undefined, null, '', '   \n '])(
+		'omits the info icon when the tooltip is %j',
+		async (tooltipText) => {
+			await mount(<NonMemoryProducts items={[{ ...item, tooltipText }]} />);
+			expect(
+				container.querySelector('[aria-label="iPhone model bilgisi"]'),
+			).toBeNull();
+			expect(container.textContent).toContain('iPhone');
+		},
+	);
+	it('loads, saves and clears the optional tooltip in the admin property editor', async () => {
+		const onApply = vi.fn().mockResolvedValue(1);
+		await mount(
+			<OtherProductsTable
+				items={[{ ...item, tooltipText: 'Original note' }]}
+				disabled={false}
+				onApply={onApply}
+			/>,
+		);
+		act(() =>
+			container
+				.querySelector<HTMLButtonElement>('[aria-label="iPhone düzenle"]')!
+				.click(),
+		);
+		const textarea = container.querySelector('textarea')!;
+		expect(textarea.value).toBe('Original note');
+		act(() => {
+			Object.getOwnPropertyDescriptor(
+				HTMLTextAreaElement.prototype,
+				'value',
+			)!.set!.call(textarea, '  Custom customer note  ');
+			textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+		await act(async () =>
+			container
+				.querySelector('form')!
+				.dispatchEvent(
+					new Event('submit', { bubbles: true, cancelable: true }),
+				),
+		);
+		await settle();
+		expect(onApply).toHaveBeenLastCalledWith(
+			expect.any(Array),
+			expect.objectContaining({ tooltipText: 'Custom customer note' }),
+		);
+		act(() =>
+			container
+				.querySelector<HTMLButtonElement>('[aria-label="iPhone düzenle"]')!
+				.click(),
+		);
+		const clear = container.querySelector('textarea')!;
+		act(() => {
+			Object.getOwnPropertyDescriptor(
+				HTMLTextAreaElement.prototype,
+				'value',
+			)!.set!.call(clear, '');
+			clear.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+		await act(async () =>
+			container
+				.querySelector('form')!
+				.dispatchEvent(
+					new Event('submit', { bubbles: true, cancelable: true }),
+				),
+		);
+		await settle();
+		expect(onApply).toHaveBeenLastCalledWith(
+			expect.any(Array),
+			expect.objectContaining({ tooltipText: null }),
+		);
+	});
 	it('hides a single item without treating HTTP metadata as product types', async () => {
 		await mount(
 			<OtherProductsTable items={[item]} disabled={false} onApply={vi.fn()} />,
@@ -171,7 +242,13 @@ describe('non-memory product catalog', () => {
 	it('uses the shared customer table without the type column and explains model equivalence', async () => {
 		await mount(
 			<NonMemoryProducts
-				items={[item, { ...item, model: 'Hidden', hiddenFromCustomers: true }]}
+				items={[
+					{
+						...item,
+						tooltipText: 'iPhone 10 ve iPhone 14 arasında ayrım yapmıyoruz.',
+					},
+					{ ...item, model: 'Hidden', hiddenFromCustomers: true },
+				]}
 			/>,
 		);
 		expect(
