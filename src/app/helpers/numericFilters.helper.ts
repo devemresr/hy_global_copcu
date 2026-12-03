@@ -1,3 +1,4 @@
+import { PURCHASE_PRODUCT_TYPES } from '../constants/purchaseProducts.constant';
 import type { ReportKind } from '../constants/reportKinds.constant';
 import { z } from '../util/zodTurkish';
 
@@ -12,7 +13,10 @@ const fields = Object.keys(NUMERIC_FIELDS) as [NumericField, ...NumericField[]];
 export const numericFilterSchema = z
 	.object({
 		field: z.enum(fields),
-		productType: z.enum(['EMMC', 'EMCP', 'IPHONE', 'TABLET']).optional(),
+		productType: z
+			.string()
+			.refine((type) => Object.hasOwn(PURCHASE_PRODUCT_TYPES, type))
+			.optional(),
 		memoryGb: z.number().int().min(8).max(1024).optional(),
 		min: z.number().finite().min(-1e15).max(1e15).optional(),
 		max: z.number().finite().min(-1e15).max(1e15).optional(),
@@ -39,9 +43,8 @@ export const numericFilterSchema = z
 	.refine(
 		(v) =>
 			v.memoryGb === undefined ||
-			v.productType === 'EMMC' ||
-			v.productType === 'EMCP',
-		'Bellek boyutu için eMMC veya eMCP seçin.',
+			!!PURCHASE_PRODUCT_TYPES[v.productType ?? '']?.requiresMemorySize,
+		'Bellek boyutu gerektiren bir ürün seçin.',
 	);
 export type NumericFilter = z.infer<typeof numericFilterSchema>;
 export function numericFieldsFor(reportKind: ReportKind) {

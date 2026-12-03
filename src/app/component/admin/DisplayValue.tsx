@@ -4,10 +4,10 @@
 export function DisplayValue({
 	value,
 }: {
-	value: string | number | null | undefined;
+	value: string | number | boolean | null | undefined;
 }) {
 	if (value === null || value === undefined || value === '') {
 		return <span className='italic opacity-60'>boş</span>;
 	}
-	return <>{value}</>;
+	return <>{typeof value === 'boolean' ? (value ? 'Evet' : 'Hayır') : value}</>;
 }

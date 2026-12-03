@@ -26,6 +26,45 @@ afterEach(() => {
 });
 
 describe('empty item cache recovery', () => {
+	it('keeps hidden products in the admin observer and out of the customer observer', async () => {
+		client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		const items = [
+			{ _id: 'visible', model: 'Visible', version: 1 },
+			{ _id: 'hidden', model: 'Hidden', version: 1, hiddenFromCustomers: true },
+		];
+		client.setQueryData(['items'], { version: 1, items });
+		statusState.updatedAt = 0;
+		container = document.createElement('div');
+		document.body.appendChild(container);
+		root = createRoot(container);
+		function Harness() {
+			const customer = useGetItems();
+			const admin = useGetItems(true);
+			return createElement(
+				'div',
+				null,
+				createElement(
+					'span',
+					{ id: 'customer' },
+					customer.data?.items.map((item) => item.model).join(','),
+				),
+				createElement(
+					'span',
+					{ id: 'admin' },
+					admin.data?.items.map((item) => item.model).join(','),
+				),
+			);
+		}
+		await act(async () =>
+			root!.render(
+				createElement(QueryClientProvider, { client }, createElement(Harness)),
+			),
+		);
+		expect(container.querySelector('#customer')?.textContent).toBe('Visible');
+		expect(container.querySelector('#admin')?.textContent).toBe(
+			'Visible,Hidden',
+		);
+	});
 	it('refetches the full list when the status version still equals an empty cached version', async () => {
 		client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 		client.setQueryData(

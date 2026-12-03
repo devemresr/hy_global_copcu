@@ -24,6 +24,9 @@ import {
 import { useGetItems, useItemsSnapshot } from './hooks/api/endpoints/useItems';
 import { inventoryPageContent } from './constants/inventoryPageContent.constant';
 import { isDisplayedBellekTipi } from './constants/bellekTipi.constant';
+import { PURCHASE_PRODUCT_TYPES } from './constants/purchaseProducts.constant';
+import { useProductTypes } from './hooks/api/endpoints/useProductTypes';
+import { NonMemoryProducts } from './component/NonMemoryProducts';
 import { whatsappUrl } from './constants/url.constant';
 import WhatsappIcon from './assets/icons/icons8-whatsapp.svg?react';
 
@@ -72,10 +75,17 @@ function InventoryPage() {
 	// Live data replaces the snapshot as soon as a later refetch succeeds.
 	const showingSnapshot = !data && !!snapshot;
 	const items = data?.items ?? snapshot?.items;
+	const catalog = useProductTypes();
 	const displayedItems = useMemo(
 		() =>
-			(items ?? []).filter((item) => isDisplayedBellekTipi(item.bellekTipi)),
-		[items],
+			(items ?? []).filter((item) => {
+				const product =
+					PURCHASE_PRODUCT_TYPES[item.bellekTipi?.trim().toUpperCase() ?? ''];
+				return product
+					? product.active !== false && product.requiresMemorySize
+					: isDisplayedBellekTipi(item.bellekTipi);
+			}),
+		[items, catalog.data],
 	);
 	const { rows, colDef } = useInventoryRows(bellekTipiIncluded, displayedItems);
 	const { hero, stepsHeading, steps, whyUs, contact } = inventoryPageContent;
@@ -186,6 +196,7 @@ function InventoryPage() {
 				</div>
 			</div>
 
+			<NonMemoryProducts items={items ?? []} />
 			<section className='mt-12'>
 				<h2 className='mb-4 text-xl font-semibold text-heading-text'>
 					{whyUs.heading}

@@ -416,6 +416,48 @@ export function BulkEditPanel({
 						)}
 					</div>
 
+					<label className='flex items-center gap-2 text-sm'>
+						Depolama bilgisi
+						<select
+							aria-label='Depolama bilgisi filtresi'
+							className='rounded-lg bg-button-focus-bg px-2 py-1.5'
+							value={
+								conditions.find(
+									(condition) =>
+										condition.field === 'depolama' &&
+										(condition.op === 'exists' || condition.op === 'notExists'),
+								)?.op ?? 'all'
+							}
+							onChange={(event) => {
+								const op = event.target.value;
+								setConditions((current) => {
+									const remaining = current.filter(
+										(condition) =>
+											!(
+												condition.field === 'depolama' &&
+												(condition.op === 'exists' ||
+													condition.op === 'notExists')
+											),
+									);
+									return op === 'all'
+										? remaining
+										: [
+												...remaining,
+												{
+													...newCondition(),
+													field: 'depolama',
+													op: op as 'exists' | 'notExists',
+													value: '',
+												},
+											];
+								});
+							}}
+						>
+							<option value='all'>Tümü</option>
+							<option value='exists'>Depolama var</option>
+							<option value='notExists'>Depolama yok</option>
+						</select>
+					</label>
 					<FilterConditionEditor
 						conditions={conditions}
 						onChange={setConditions}

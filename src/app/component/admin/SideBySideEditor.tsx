@@ -16,6 +16,7 @@ import {
 import { ConfirmDialog } from './ConfirmDialog';
 import { DisplayValue } from './DisplayValue';
 import { StorageSizeInput } from '../StorageSizeInput';
+import { OtherProductsBulkEditor } from './OtherProductsBulkEditor';
 
 type Props = {
 	items: ItemDto[];
@@ -338,6 +339,14 @@ export function SideBySideEditor({
 							</section>
 						))}
 					</div>
+					<OtherProductsBulkEditor
+						items={items}
+						disabled={busy}
+						requireApproval={requireApproval}
+						enterEnabled={enterEnabled}
+						escapeEnabled={escapeEnabled}
+						onApply={onApply}
+					/>
 					{error && (
 						<p
 							role='alert'

@@ -1,3 +1,4 @@
+import { PURCHASE_TYPE_LABELS } from '../constants/purchaseProducts.constant';
 import {
 	numericFilterLabel,
 	type NumericFilterLabelInput,
@@ -31,12 +32,7 @@ export function reportFilterSummary(
 		categoryName?: string | null;
 	} = {},
 ) {
-	const productNames: Record<string, string> = {
-		EMMC: 'eMMC',
-		EMCP: 'eMCP',
-		IPHONE: 'iPhone',
-		TABLET: 'Tablet',
-	};
+	const productNames = PURCHASE_TYPE_LABELS;
 	const movements: Record<string, string> = {
 		'all-movements': 'Tüm hareketler',
 		'purchase-entries': 'Alışlar',

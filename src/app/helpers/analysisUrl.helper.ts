@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PURCHASE_PRODUCT_TYPES } from '../constants/purchaseProducts.constant';
 import { purchaseFiltersSchema } from '../schemas/purchase.schema';
 import type { FinanceFilters } from '../hooks/api/endpoints/useFinance';
 import type { StockFilters } from '../hooks/api/endpoints/useStock';
@@ -18,7 +19,10 @@ const schema = z.intersection(
 				'partial-sales',
 			])
 			.optional(),
-		productType: z.enum(['EMMC', 'EMCP', 'IPHONE', 'TABLET']).optional(),
+		productType: z
+			.string()
+			.refine((type) => Object.hasOwn(PURCHASE_PRODUCT_TYPES, type))
+			.optional(),
 		memoryGb: z.number().int().min(8).max(1024).optional(),
 		investorId: z.string().uuid().optional(),
 		group: z.enum(['purchase', 'sale', 'other', 'investment']).optional(),

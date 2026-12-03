@@ -34,12 +34,12 @@ export function PurchaseProductSelect({
 	className?: string;
 	productTypes?: Record<
 		PurchaseProductChoice['type'],
-		{ label: string; requiresMemorySize: boolean }
+		{ label: string; requiresMemorySize: boolean; active?: boolean }
 	>;
 	memorySizes?: number[];
 	excluded?: PurchaseProductChoice[];
 	requiresMemorySize?: boolean;
-	onSelectType?: (type: 'EMMC' | 'EMCP') => void;
+	onSelectType?: (type: string) => void;
 }) {
 	const used = new Set(excluded.map(purchaseChoiceKey));
 	const choices = purchaseChoices(productTypes, memorySizes).filter(
@@ -61,11 +61,8 @@ export function PurchaseProductSelect({
 			disabled={disabled}
 			className={`h-9 w-full min-w-0 rounded-lg border border-border bg-button-bg px-1.5 py-1 pe-6! text-xs text-text sm:h-auto sm:px-2 sm:py-1 sm:pe-7! sm:text-xs ${className}`}
 			onChange={(event) => {
-				if (
-					event.target.value === 'all:EMMC' ||
-					event.target.value === 'all:EMCP'
-				) {
-					onSelectType?.(event.target.value === 'all:EMMC' ? 'EMMC' : 'EMCP');
+				if (event.target.value.startsWith('all:')) {
+					onSelectType?.(event.target.value.slice(4));
 					return;
 				}
 				const choice = choices.find((item) => key(item) === event.target.value);
@@ -73,9 +70,10 @@ export function PurchaseProductSelect({
 			}}
 		>
 			{onSelectType &&
-				(['EMMC', 'EMCP'] as const)
+				Object.keys(productTypes)
 					.filter(
 						(type) =>
+							productTypes[type]?.active !== false &&
 							productTypes[type]?.requiresMemorySize &&
 							requiresMemorySize !== false,
 					)

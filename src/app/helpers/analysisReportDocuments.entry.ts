@@ -3,3 +3,4 @@
 export { purchaseReportDocument } from './purchaseReport.helper';
 export { stockSaleReportDocument } from './stockSaleReport.helper';
 export { reportFilterSummary } from './reportFilterSummary.helper';
+export { setProductCatalog } from '../constants/purchaseProducts.constant';

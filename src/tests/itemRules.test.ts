@@ -12,6 +12,16 @@ import {
 } from '../app/helpers/adminPageHelpers/itemRules.helper';
 import type { EditableInventoryItem } from '../app/types';
 
+vi.mock('../app/hooks/api/endpoints/useProductTypes', async () => {
+	const { PURCHASE_PRODUCT_TYPES } = await import(
+		'../app/constants/purchaseProducts.constant'
+	);
+	return {
+		useProductTypes: () => ({ data: PURCHASE_PRODUCT_TYPES }),
+		useSaveProductType: () => ({ isPending: false, mutateAsync: vi.fn() }),
+	};
+});
+
 const draft: EditableInventoryItem = {
 	model: 'PA123',
 	bellekTipi: null,

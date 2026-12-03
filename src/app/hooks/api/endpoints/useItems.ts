@@ -77,9 +77,16 @@ function applyItemChanges(
  * by useSiteStatus's poll (the version moved) or by an admin mutation
  * invalidating ['items'] - never by staleness, hence staleTime: Infinity.
  */
-export function useGetItems() {
+export function useGetItems(includeHidden = false) {
 	const queryClient = useQueryClient();
 	const query = useQuery<ItemsData, ApiError>({
+		select: (data) =>
+			includeHidden
+				? data
+				: {
+						...data,
+						items: data.items.filter((item) => !item.hiddenFromCustomers),
+					},
 		queryKey: ITEMS_QUERY_KEY,
 		queryFn: async () => {
 			const cached = queryClient.getQueryData<ItemsData>(ITEMS_QUERY_KEY);
@@ -307,6 +314,16 @@ export function useDeleteAnyItem() {
 		mutationFn: (id) =>
 			apiFetch<{ success: boolean }>(ITEM_ROUTES.UPDATE(id), {
 				method: 'DELETE',
+			}),
+	});
+}
+
+export function useSetItemVisibility() {
+	return useMutation<ItemResponse, ApiError, { id: string; hidden: boolean }>({
+		mutationFn: ({ id, hidden }) =>
+			apiFetch<ItemResponse>(ITEM_ROUTES.UPDATE(id), {
+				method: 'PATCH',
+				body: { hiddenFromCustomers: hidden },
 			}),
 	});
 }

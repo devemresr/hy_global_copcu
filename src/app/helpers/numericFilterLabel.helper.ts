@@ -1,3 +1,7 @@
+import {
+	PURCHASE_PRODUCT_TYPES,
+	PURCHASE_TYPE_LABELS,
+} from '../constants/purchaseProducts.constant';
 export const NUMERIC_FIELDS = {
 	total: 'İşlem toplamı (TL)',
 	productMatch: 'Ek sayısal koşul yok',
@@ -30,21 +34,16 @@ export const NUMERIC_FIELDS = {
 export type NumericField = keyof typeof NUMERIC_FIELDS;
 export type NumericFilterLabelInput = {
 	field: NumericField;
-	productType?: 'EMMC' | 'EMCP' | 'IPHONE' | 'TABLET';
+	productType?: string;
 	memoryGb?: number;
 	min?: number;
 	max?: number;
 };
 export function numericFilterLabel(filter: NumericFilterLabelInput) {
-	const names = {
-		EMMC: 'eMMC',
-		EMCP: 'eMCP',
-		IPHONE: 'iPhone',
-		TABLET: 'Tablet',
-	};
+	const names = PURCHASE_TYPE_LABELS;
 	const scope = filter.productType
 		? names[filter.productType] +
-			(filter.productType === 'EMMC' || filter.productType === 'EMCP'
+			(PURCHASE_PRODUCT_TYPES[filter.productType]?.requiresMemorySize
 				? filter.memoryGb === undefined
 					? ' · tüm boyutlar'
 					: ' · ' + filter.memoryGb + ' GB'

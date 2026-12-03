@@ -35,7 +35,7 @@ type Draft = {
 	field: NumericField;
 	min: number | '';
 	max: number | '';
-	productType?: 'EMMC' | 'EMCP' | 'IPHONE' | 'TABLET';
+	productType?: string;
 	memoryGb?: number;
 };
 const recordFields = [
@@ -515,9 +515,18 @@ export function ReportFilters<T extends PurchaseFilters = PurchaseFilters>({
 										{reportKind !== 'balance' && (
 											<>
 												<option value='all'>Tüm ürünler</option>
-												<option value='EMMC'>Tüm eMMC</option>
-												<option value='EMCP'>Tüm eMCP</option>
-												{purchaseChoices().map((choice) => (
+												{Object.entries(PURCHASE_PRODUCT_TYPES)
+													.filter(([, product]) => product.requiresMemorySize)
+													.map(([type, product]) => (
+														<option key={type} value={type}>
+															Tüm {product.label}
+														</option>
+													))}
+												{purchaseChoices(
+													PURCHASE_PRODUCT_TYPES,
+													undefined,
+													true,
+												).map((choice) => (
 													<option
 														key={choice.type + ':' + choice.memoryGb}
 														value={

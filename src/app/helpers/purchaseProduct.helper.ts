@@ -11,7 +11,10 @@ type Product = {
 	requiresMemorySize?: boolean;
 };
 export function formatPurchaseProduct(line: Product) {
-	const product = PURCHASE_PRODUCT_TYPES[line.type];
+	const product = PURCHASE_PRODUCT_TYPES[line.type] ?? {
+		label: line.type,
+		requiresMemorySize: line.memoryGb != null,
+	};
 	return `${product.label}${(line.requiresMemorySize ?? product.requiresMemorySize) && line.memoryGb != null ? ` – ${line.memoryGb === 1024 ? '1 TB' : `${line.memoryGb} GB`}` : ''}`;
 }
 export function formatPurchaseQuantity(

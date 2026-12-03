@@ -43,6 +43,7 @@ export type Currency = SchemaCurrency;
 // public page falls back to). Keys are Turkish (camelCase) to match the DB's
 // own field names.
 export type InventoryItemRecord = {
+	hiddenFromCustomers?: boolean;
 	uretici?: string | null;
 	ram?: string | null;
 	eslesmeTuru?: string | null;

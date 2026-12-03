@@ -8,6 +8,7 @@ type ConfirmDialogProps = {
 	title: string;
 	message: ReactNode;
 	confirmLabel?: string;
+	confirmDisabled?: boolean;
 	cancelLabel?: string;
 	onConfirm: () => void;
 	onCancel: () => void;
@@ -25,6 +26,7 @@ export function ConfirmDialog({
 	title,
 	message,
 	confirmLabel = 'Onayla',
+	confirmDisabled = false,
 	cancelLabel = 'Vazgeç',
 	onConfirm,
 	onCancel,
@@ -33,7 +35,13 @@ export function ConfirmDialog({
 	escapeEnabled = true,
 	closeOnOutsideClick = true,
 }: ConfirmDialogProps) {
-	useModalHotkeys(onConfirm, onCancel, { enterEnabled, escapeEnabled });
+	useModalHotkeys(
+		() => {
+			if (!confirmDisabled) onConfirm();
+		},
+		onCancel,
+		{ enterEnabled, escapeEnabled },
+	);
 	const dismiss = useModalDismiss(onCancel, {
 		closeOnOutsideClick,
 		escapeEnabled,
@@ -69,6 +77,7 @@ export function ConfirmDialog({
 					<button
 						type='button'
 						onClick={onConfirm}
+						disabled={confirmDisabled}
 						className={`rounded-xl px-3 py-1.5 text-sm font-medium ${danger ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-button-focus-bg hover:bg-button-hover-bg'}`}
 					>
 						{confirmLabel}

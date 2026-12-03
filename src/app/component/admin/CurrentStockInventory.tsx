@@ -281,7 +281,8 @@ export function CurrentStockInventory({
 									? productType === 'all'
 										? 'border-text bg-text text-bg'
 										: 'border-border bg-button-bg'
-									: STOCK_PRODUCT_COLORS[type]) +
+									: (STOCK_PRODUCT_COLORS[type] ??
+										'border-border bg-button-bg text-text')) +
 								(productType === type && type !== 'all'
 									? ' ring-2 ring-current ring-offset-1 ring-offset-bg'
 									: '')
@@ -377,7 +378,8 @@ export function CurrentStockInventory({
 						key={summary.type + ':' + summary.quantityUnit}
 						className={
 							'max-w-full rounded-lg border px-3 py-2 text-xs ' +
-							STOCK_PRODUCT_COLORS[summary.type]
+							(STOCK_PRODUCT_COLORS[summary.type] ??
+								'border-border bg-button-bg text-text')
 						}
 					>
 						<span className='font-semibold'>
@@ -435,7 +437,8 @@ export function CurrentStockInventory({
 							key={p.key}
 							className={
 								'min-w-0 space-y-3 rounded-xl border p-3 ' +
-								STOCK_PRODUCT_COLORS[p.type]
+								(STOCK_PRODUCT_COLORS[p.type] ??
+									'border-border bg-button-bg text-text')
 							}
 						>
 							<AdminSummary index={index} className='flex-wrap'>

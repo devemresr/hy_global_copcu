@@ -1,4 +1,5 @@
 import SalesPage from './Sales';
+import { useProductTypes } from './hooks/api/endpoints/useProductTypes';
 import InventoryPage from './InventoryPage';
 import { Routes, Route, Navigate } from 'react-router';
 import { TermsPage } from './Terms';
@@ -16,6 +17,9 @@ import { LoginPage } from './Login';
 import { PAGE_PATHS } from './constants/pagePaths.constant';
 
 export function App() {
+	const catalog = useProductTypes();
+	if (catalog.isPending)
+		return <p className='p-4 text-text'>Ürün türleri yükleniyor...</p>;
 	return (
 		<>
 			<Routes>

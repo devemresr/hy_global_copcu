@@ -18,7 +18,7 @@ import {
 import { PURCHASE_PRODUCT_TYPES } from '../../constants/purchaseProducts.constant';
 import { formatPurchaseProduct } from '../../helpers/purchaseProduct.helper';
 
-const icons = {
+const icons: Record<string, LucideIcon> = {
 	EMMC: Cpu,
 	EMCP: MemoryStick,
 	IPHONE: Smartphone,
@@ -34,12 +34,12 @@ export function StockProductTag({
 	memoryGb?: number | null;
 	compact?: boolean;
 }) {
-	const Icon = icons[type];
+	const Icon = icons[type] ?? Package;
 	return (
 		<span
 			className={
 				'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2 py-1 text-xs font-semibold ' +
-				STOCK_PRODUCT_COLORS[type]
+				(STOCK_PRODUCT_COLORS[type] ?? 'border-border bg-button-bg text-text')
 			}
 		>
 			<Icon size={14} className='shrink-0' aria-hidden />

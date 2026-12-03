@@ -1,4 +1,6 @@
 import { AdminPageHeading } from './component/admin/AdminPageHeading';
+import { OtherProductsTable } from './component/admin/OtherProductsTable';
+import { useProductTypes } from './hooks/api/endpoints/useProductTypes';
 import { TestEmailSection } from './component/admin/TestEmailSection';
 import { ReportSchedulesSection } from './component/admin/ReportSchedulesSection';
 import { AutomaticEmailPreferences } from './component/admin/AutomaticEmailPreferences';
@@ -139,11 +141,12 @@ function AdminPage() {
 	// 	handleFileChange,
 	// } = useWorkbookLoader();
 
-	const { data, status: _status } = useGetItems();
+	const { data, status: _status } = useGetItems(true);
 	const items = data?.items ?? [];
 
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [isCreatingItem, setIsCreatingItem] = useState(false);
+	const catalog = useProductTypes();
 	const {
 		rules: itemRules,
 		revision: rulesRevision,
@@ -548,13 +551,33 @@ function AdminPage() {
 
 			<button
 				type='button'
-				onClick={() => setIsCreatingItem(true)}
+				onClick={() => {
+					setIsCreatingItem(true);
+				}}
 				disabled={rulesLoading || Boolean(rulesError) || rulesSaving}
 				className='mb-3 rounded-xl bg-button-focus-bg px-3 py-1.5 text-sm font-medium hover:bg-button-hover-bg'
 			>
 				+ Yeni Ürün Ekle
 			</button>
-			<InventoryBrowser rows={rows} colDef={colDef} autoFocusSearch={false} />
+			<>
+				<InventoryBrowser
+					rows={rows.filter(
+						(row) =>
+							catalog.data?.[
+								String(row.bellekTipi ?? '')
+									.trim()
+									.toUpperCase()
+							]?.requiresMemorySize !== false,
+					)}
+					colDef={colDef}
+					autoFocusSearch={false}
+				/>
+				<OtherProductsTable
+					items={items}
+					disabled={rulesLoading || Boolean(rulesError) || rulesSaving}
+					onApply={commitBulkFieldChange}
+				/>
+			</>
 			{ruleApproval.dialog}
 
 			{editingItem && (

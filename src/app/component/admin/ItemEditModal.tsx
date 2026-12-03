@@ -16,11 +16,14 @@ import {
 } from '../../helpers/adminPageHelpers/itemRules.helper';
 import { useModalHotkeys } from '../../hooks/useModalHotkeys';
 import { NumberInputWithSteppers } from '../NumberInputWithSteppers';
-import {
-	PurchaseProductSelect,
-	type PurchaseProductChoice,
-} from './PurchaseProductSelect';
+import type { PurchaseProductChoice } from './PurchaseProductSelect';
 import { purchaseChoices } from '../../helpers/purchaseChoices.helper';
+import { formatPurchaseProduct } from '../../helpers/purchaseProduct.helper';
+import {
+	useProductTypes,
+	useSaveProductType,
+} from '../../hooks/api/endpoints/useProductTypes';
+import { productTypeKey } from '../../helpers/productTypeKey.helper';
 
 const PRODUCT_FIELDS = new Set<EditableField>([
 	'bellekTipi',
@@ -38,7 +41,12 @@ function initialProduct(item: EditableInventoryItem): PurchaseProductChoice {
 			(choice) =>
 				choice.type === item.bellekTipi?.toUpperCase() &&
 				choice.memoryGb === memoryGb,
-		) ?? purchaseChoices()[0]
+		) ??
+		purchaseChoices()[0] ?? {
+			type: 'EMMC',
+			memoryGb: 8,
+			requiresMemorySize: true,
+		}
 	);
 }
 
@@ -59,12 +67,16 @@ export function ItemEditModal({
 	onClose,
 	closeOnOutsideClick = true,
 	onSave,
-	isSaving = false,
+	isSaving: itemSaving = false,
 	enterEnabled,
 	escapeEnabled,
 	mode = 'edit',
 	rules = [],
 }: ItemEditModalProps) {
+	const catalog = useProductTypes();
+	const saveType = useSaveProductType();
+	const isSaving = itemSaving || saveType.isPending;
+	const [newTypeLabel, setNewTypeLabel] = useState('');
 	const [draft, setDraft] = useState<EditableInventoryItem>({
 		...item,
 		fiyatBirimi: item.fiyatBirimi ?? 'piece',
@@ -127,14 +139,38 @@ export function ItemEditModal({
 		});
 		setError(null);
 	}
-	function handleSave() {
+	async function handleSave() {
 		if (isSaving) return;
-		const parsed = editableInventoryItemSchema.safeParse(values);
+		const isNewType = mode === 'create' && product.type === '__NEW__';
+		if (isNewType && !newTypeLabel.trim()) {
+			setError('Ürün türü adını girin.');
+			return;
+		}
+		const type = isNewType
+			? productTypeKey(newTypeLabel, catalog.data ?? {})
+			: product.type;
+		const parsed = editableInventoryItemSchema.safeParse(
+			isNewType ? { ...values, bellekTipi: type } : values,
+		);
 		if (!parsed.success) {
 			setError(parsed.error.issues[0].message);
 			return;
 		}
 		setError(null);
+		if (isNewType) {
+			try {
+				await saveType.mutateAsync({
+					type,
+					label: newTypeLabel.trim(),
+					requiresMemorySize: false,
+					active: true,
+				});
+				setProduct({ type, requiresMemorySize: false, memoryGb: null });
+			} catch (error) {
+				setError((error as Error).message);
+				return;
+			}
+		}
 		onSave(parsed.data);
 	}
 	useModalHotkeys(
@@ -171,45 +207,64 @@ export function ItemEditModal({
 				<div className='flex flex-col gap-3 text-sm'>
 					{mode === 'create' && (
 						<>
-							<fieldset disabled={isSaving} className='flex flex-col gap-2'>
-								<legend className='mb-2 text-text/70'>Bellek bilgisi</legend>
-								{[true, false].map((hasMemory) => (
-									<label
-										key={String(hasMemory)}
-										className='flex items-center gap-2'
-									>
-										<input
-											type='radio'
-											name='item-memory-info'
-											checked={product.requiresMemorySize === hasMemory}
-											onChange={() => {
-												setProduct(
-													purchaseChoices().find(
-														(choice) => choice.requiresMemorySize === hasMemory,
-													)!,
-												);
-												setError(null);
-											}}
-										/>
-										{hasMemory ? 'Bellek bilgisi var' : 'Bellek bilgisi yok'}
-									</label>
-								))}
-							</fieldset>
 							<div className='flex flex-col gap-1'>
 								<label htmlFor='item-create-product' className='text-text/70'>
 									Ürün
 								</label>
-								<PurchaseProductSelect
+								<select
 									id='item-create-product'
-									value={product}
-									onChange={(choice) => {
-										setProduct(choice);
+									aria-label='Ürün'
+									value={
+										product.type === '__NEW__'
+											? '__NEW__'
+											: product.requiresMemorySize
+												? `${product.type}:${product.memoryGb}`
+												: product.type
+									}
+									disabled={isSaving}
+									onChange={(event) => {
+										const choice = purchaseChoices().find(
+											(entry) =>
+												(entry.requiresMemorySize
+													? `${entry.type}:${entry.memoryGb}`
+													: entry.type) === event.target.value,
+										);
+										setProduct(
+											choice ?? {
+												type: '__NEW__',
+												memoryGb: null,
+												requiresMemorySize: false,
+											},
+										);
 										setError(null);
 									}}
-									disabled={isSaving}
-									rowNumber={1}
-									requiresMemorySize={product.requiresMemorySize}
-								/>
+									className='rounded-lg border border-border bg-button-bg p-2'
+								>
+									{purchaseChoices().map((entry) => {
+										const key = entry.requiresMemorySize
+											? `${entry.type}:${entry.memoryGb}`
+											: entry.type;
+										return (
+											<option key={key} value={key}>
+												{formatPurchaseProduct(entry)}
+											</option>
+										);
+									})}
+									<option value='__NEW__'>Ürün tipi ekle</option>
+								</select>
+								{product.type === '__NEW__' && (
+									<label className='text-sm'>
+										Ürün tipi
+										<input
+											required
+											maxLength={80}
+											value={newTypeLabel}
+											disabled={isSaving}
+											onChange={(event) => setNewTypeLabel(event.target.value)}
+											className='mt-1 w-full rounded-lg border border-border bg-button-bg p-2'
+										/>
+									</label>
+								)}
 							</div>
 						</>
 					)}
@@ -230,7 +285,9 @@ export function ItemEditModal({
 							<div key={field} className='flex min-w-0 flex-col gap-1'>
 								<div className='flex flex-wrap items-center justify-between gap-2'>
 									<label htmlFor={id} className='opacity-70'>
-										{meta.label}
+										{field === 'model' && !product.requiresMemorySize
+											? 'Ürün ismi'
+											: meta.label}
 									</label>
 									{rule && (
 										<label className='flex items-center gap-1 text-xs'>

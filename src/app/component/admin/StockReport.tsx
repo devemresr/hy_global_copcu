@@ -148,7 +148,8 @@ export function StockReport({
 										className={
 											'min-w-0 space-y-3 rounded-xl border p-3 ' +
 											(row.type
-												? STOCK_PRODUCT_COLORS[row.type]
+												? (STOCK_PRODUCT_COLORS[row.type] ??
+													'border-border bg-button-bg text-text')
 												: 'border-border')
 										}
 									>

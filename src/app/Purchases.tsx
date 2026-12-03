@@ -47,7 +47,7 @@ const money = (n: number) =>
 const button = STOCK_BUTTON;
 const initialLine = (
 	id: number,
-	type: PurchaseLine['type'] = 'EMCP',
+	type: PurchaseLine['type'] = purchaseChoices()[0]?.type ?? 'EMCP',
 ): DraftLine => ({
 	id,
 	type,
@@ -68,11 +68,11 @@ export default function PurchasesPage() {
 		fallback: DraftLine['quantityUnit'] = 'piece',
 	) =>
 		pricing.data?.quantityUnits?.[product.type]?.[
-			String(product.memoryGb)
+			String(product.memoryGb ?? '-')
 		]?.[0] ?? fallback;
 	const freshLine = (
 		id: number,
-		type: DraftLine['type'] = 'EMCP',
+		type: DraftLine['type'] = purchaseChoices()[0]?.type ?? 'EMCP',
 	): DraftLine => {
 		const line = initialLine(id, type);
 		return { ...line, quantityUnit: preferredUnit(line) };
@@ -148,7 +148,7 @@ export default function PurchasesPage() {
 				: current;
 		});
 	}
-	function addProductType(type: 'EMMC' | 'EMCP') {
+	function addProductType(type: string) {
 		draft.setValue((current) => {
 			const used = new Set(current.lines.map(purchaseChoiceKey));
 			const additions = choices
@@ -179,14 +179,12 @@ export default function PurchasesPage() {
 		});
 	}
 	const listPrice = (line: DraftLine) =>
-		line.memoryGb !== null
-			? (pricing.data?.unitPrices?.[line.type]?.[String(line.memoryGb)]?.[
-					line.quantityUnit
-				] ??
-				(line.quantityUnit === 'piece'
-					? prices?.[line.type]?.[String(line.memoryGb)]
-					: undefined))
-			: undefined;
+		pricing.data?.unitPrices?.[line.type]?.[String(line.memoryGb ?? '-')]?.[
+			line.quantityUnit
+		] ??
+		(line.quantityUnit === 'piece'
+			? prices?.[line.type]?.[String(line.memoryGb ?? '-')]
+			: undefined);
 	const effectivePrice = (line: DraftLine) =>
 		line.totalPriceOverride !== null
 			? typeof line.totalPriceOverride === 'number' && Number(line.quantity) > 0

@@ -9,6 +9,62 @@ import { buildBulkFields } from '../app/helpers/adminPageHelpers/bulkEdit.helper
 import { FilterConditionEditor } from '../app/component/admin/FilterConditionEditor';
 import type { FilterCondition } from '../app/helpers/adminPageHelpers/filterConditions.helper';
 
+it('filters bulk edits by whether storage is present without needing a numeric value', () => {
+	container = document.createElement('div');
+	document.body.appendChild(container);
+	root = createRoot(container);
+	const base = {
+		version: 1,
+		model: 'Memory',
+		bellekTipi: 'EMMC',
+		depolama: 64,
+		depolamaBirimi: 'GB' as const,
+		fiyat: 100,
+		paraBirimi: 'TRY' as const,
+	};
+	const items = [
+		{ ...base, _id: 'memory' },
+		{
+			...base,
+			_id: 'other',
+			model: 'Phone',
+			bellekTipi: 'IPHONE',
+			depolama: null,
+		},
+	];
+	act(() =>
+		root!.render(
+			createElement(BulkEditPanel, {
+				items,
+				onApply: vi.fn(),
+				requireApproval: false,
+				enterEnabled: false,
+				escapeEnabled: false,
+			}),
+		),
+	);
+	act(() =>
+		[...container.querySelectorAll('button')]
+			.find((button) => button.textContent?.includes('Toplu Düzenleme'))!
+			.click(),
+	);
+	const select = container.querySelector<HTMLSelectElement>(
+		'[aria-label="Depolama bilgisi filtresi"]',
+	)!;
+	act(() => {
+		select.value = 'notExists';
+		select.dispatchEvent(new Event('change', { bubbles: true }));
+	});
+	expect(container.querySelector('[aria-label="Phone seç"]')).not.toBeNull();
+	expect(container.querySelector('[aria-label="Memory seç"]')).toBeNull();
+	act(() => {
+		select.value = 'exists';
+		select.dispatchEvent(new Event('change', { bubbles: true }));
+	});
+	expect(container.querySelector('[aria-label="Memory seç"]')).not.toBeNull();
+	expect(container.querySelector('[aria-label="Phone seç"]')).toBeNull();
+});
+
 describe('bulk changes', () => {
 	it('validates and preserves all selected fields, including units', () => {
 		expect(

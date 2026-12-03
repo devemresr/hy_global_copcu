@@ -2,7 +2,13 @@ import { z } from '../util/zodTurkish';
 import { PURCHASE_PRODUCT_TYPES } from '../constants/purchaseProducts.constant';
 
 const product = {
-	type: z.enum(['EMCP', 'EMMC', 'IPHONE', 'TABLET']),
+	type: z
+		.string()
+		.regex(/^[A-Z][A-Z0-9_]{0,39}$/)
+		.refine(
+			(type) => Object.hasOwn(PURCHASE_PRODUCT_TYPES, type),
+			'Geçerli bir ürün türü seçin.',
+		),
 	memoryGb: z
 		.number()
 		.int()
@@ -22,7 +28,7 @@ function validateProduct(
 	context: z.RefinementCtx,
 ) {
 	if (
-		PURCHASE_PRODUCT_TYPES[value.type].requiresMemorySize !==
+		PURCHASE_PRODUCT_TYPES[value.type]?.requiresMemorySize !==
 		(value.memoryGb !== null)
 	)
 		context.addIssue({
