@@ -4,6 +4,7 @@ import {
 	hasAnalysisFilters,
 } from './helpers/analysisUrl.helper';
 import { AnalysisOptions } from './component/admin/AnalysisOptions';
+import { ScheduleAnalysisLink } from './component/admin/ScheduleAnalysisLink';
 import {
 	readAnalysisDefaultPeriod,
 	saveAnalysisDefaultPeriod,
@@ -233,36 +234,21 @@ export default function AnalysisPage() {
 		setPage(1);
 	}
 	const query = preset.kind === 'balance' ? finance : stock;
+	const scheduledReportUrl = new URL(
+		PAGE_PATHS.ANALYSIS,
+		window.location.origin,
+	);
+	scheduledReportUrl.search = analysisSearch(
+		preset.id,
+		filters,
+		view,
+		groupBy,
+	).toString();
 	return (
 		<main className='mx-auto w-full min-w-0 max-w-7xl space-y-4 px-3 py-4 text-text sm:px-6 sm:py-6'>
 			<div className='flex flex-wrap items-center justify-between gap-3'>
 				<AdminPageHeading title='Analiz' />
-				<button
-					type='button'
-					className={STOCK_BUTTON}
-					onClick={async () => {
-						try {
-							const url = new URL(window.location.href);
-							url.search = analysisSearch(
-								preset.id,
-								filters,
-								view,
-								groupBy,
-							).toString();
-							setSearch(analysisSearch(preset.id, filters, view, groupBy), {
-								replace: true,
-							});
-							await navigator.clipboard.writeText(url.toString());
-							toast.success('Filtreli rapor bağlantısı kopyalandı');
-						} catch {
-							toast.error(
-								'Bağlantı kopyalanamadı. Adres çubuğundaki URL’yi kopyalayabilirsiniz.',
-							);
-						}
-					}}
-				>
-					Rapor bağlantısını kopyala
-				</button>
+				<ScheduleAnalysisLink analysisUrl={scheduledReportUrl.toString()} />
 				<div className='flex gap-2'>
 					<Link className={STOCK_BUTTON} to={PAGE_PATHS.PURCHASES}>
 						Alış

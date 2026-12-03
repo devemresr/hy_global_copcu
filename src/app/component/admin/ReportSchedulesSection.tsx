@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { useHashPanelFocus } from '../../hooks/useHashPanelFocus';
 import { InfoTooltip } from '../InfoTooltip';
 import { analysisReportUrlSchema } from '../../schemas/analysisReportUrl.schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -63,6 +64,25 @@ const weekdays = [
 ];
 const date = (value: string) =>
 	new Date(value).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
+const REPORT_CONTROL = STOCK_CONTROL.replace(
+	'bg-button-bg',
+	'bg-button-focus-bg',
+);
+function reportPeriod(analysisUrl: string, fallback: string) {
+	try {
+		const period = new URL(
+			analysisUrl,
+			window.location.origin,
+		).searchParams.get('period');
+		return period &&
+			(period === 'allTime' ||
+				PURCHASE_PERIOD_PRESETS.some((preset) => preset.id === period))
+			? period
+			: fallback;
+	} catch {
+		return fallback;
+	}
+}
 function inputOf(row: Schedule): ScheduleInput {
 	return {
 		source: row.source ?? 'analysis',
@@ -81,6 +101,8 @@ function inputOf(row: Schedule): ScheduleInput {
 }
 
 export function ReportSchedulesSection() {
+	const location = useLocation();
+	const panelRef = useRef<HTMLDetailsElement>(null);
 	const client = useQueryClient();
 	const list = useQuery<
 		{ schedules: Schedule[]; umamiConfigured?: boolean },
@@ -93,6 +115,18 @@ export function ReportSchedulesSection() {
 	const [draft, setDraft] = useState<ScheduleInput>(initial);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [recipientText, setRecipientText] = useState('');
+	useEffect(() => {
+		const url = new URLSearchParams(location.search).get('scheduleAnalysisUrl');
+		if (!url || location.hash !== '#report-schedules') return;
+		setDraft({
+			...initial,
+			analysisUrl: url,
+			relativePeriod: reportPeriod(url, initial.relativePeriod),
+		});
+		setEditingId(null);
+		setRecipientText('');
+	}, [location.key, location.search, location.hash]);
+	useHashPanelFocus('report-schedules', panelRef);
 	// const [includeGraphs, setIncludeGraphs] = useState(false);
 	const save = useMutation<
 		unknown,
@@ -181,7 +215,12 @@ export function ReportSchedulesSection() {
 			? urlValidation.error.issues[0]?.message
 			: null;
 	return (
-		<details className='mb-3 min-w-0 rounded-xl bg-button-bg p-3 text-sm text-text'>
+		<details
+			id='report-schedules'
+			ref={panelRef}
+			tabIndex={-1}
+			className='mb-3 min-w-0 scroll-mt-24 rounded-xl bg-button-bg p-3 text-sm text-text'
+		>
 			{import.meta.env.DEV &&
 				env.VITE_ENV === 'development' &&
 				preview.data && (
@@ -247,7 +286,7 @@ export function ReportSchedulesSection() {
 					<label className='flex max-w-xs flex-col gap-1 text-xs'>
 						Rapor kaynağı
 						<select
-							className={STOCK_CONTROL}
+							className={REPORT_CONTROL}
 							value={draft.source}
 							onChange={(event) =>
 								setDraft({
@@ -267,7 +306,7 @@ export function ReportSchedulesSection() {
 								required
 								maxLength={120}
 								value={draft.name}
-								className={STOCK_CONTROL + ' w-full!'}
+								className={REPORT_CONTROL + ' w-full!'}
 								onChange={(e) => setDraft({ ...draft, name: e.target.value })}
 							/>
 						</label>
@@ -276,7 +315,7 @@ export function ReportSchedulesSection() {
 							<input
 								value={recipientText}
 								placeholder='Virgülle ayırın; boşsa varsayılan alıcılar kullanılır'
-								className={STOCK_CONTROL + ' w-full!'}
+								className={REPORT_CONTROL + ' w-full!'}
 								onChange={(e) => setRecipientText(e.target.value)}
 							/>
 						</label>
@@ -290,8 +329,8 @@ export function ReportSchedulesSection() {
 								<InfoTooltip label='Rapor bağlantısı nasıl alınır?'>
 									<p>
 										Analiz sayfasını açın, istediğiniz raporu ve filtreleri
-										seçin. “Rapor bağlantısını kopyala” düğmesine basıp
-										bağlantıyı bu alana yapıştırın. Bağlantı http:// veya
+										seçin. Düzenli rapor bağlantısındaki “buraya tıklayın”
+										seçeneği bu alanı otomatik doldurur. Bağlantı http:// veya
 										https:// ile başlamalıdır; www veya .com zorunlu değildir.
 									</p>
 									<Link
@@ -312,7 +351,7 @@ export function ReportSchedulesSection() {
 								rows={2}
 								maxLength={20000}
 								value={draft.analysisUrl}
-								className={STOCK_CONTROL + ' h-auto! w-full! py-2 break-all'}
+								className={REPORT_CONTROL + ' h-auto! w-full! py-2 break-all'}
 								onChange={(e) => pasteUrl(e.target.value)}
 							/>
 							{urlError && (
@@ -349,7 +388,7 @@ export function ReportSchedulesSection() {
 							Sıklık
 							<select
 								value={draft.frequency}
-								className={STOCK_CONTROL + ' w-auto!'}
+								className={REPORT_CONTROL + ' w-auto!'}
 								onChange={(e) =>
 									setDraft({
 										...draft,
@@ -368,7 +407,7 @@ export function ReportSchedulesSection() {
 								required
 								type='time'
 								value={draft.time}
-								className={STOCK_CONTROL + ' w-auto!'}
+								className={REPORT_CONTROL + ' w-auto!'}
 								onChange={(e) => setDraft({ ...draft, time: e.target.value })}
 							/>
 						</label>
@@ -377,7 +416,7 @@ export function ReportSchedulesSection() {
 								Haftanın günü
 								<select
 									value={draft.weekday}
-									className={STOCK_CONTROL + ' w-auto!'}
+									className={REPORT_CONTROL + ' w-auto!'}
 									onChange={(e) =>
 										setDraft({ ...draft, weekday: Number(e.target.value) })
 									}
@@ -395,7 +434,7 @@ export function ReportSchedulesSection() {
 								Ayın günü
 								<select
 									value={draft.monthDay}
-									className={STOCK_CONTROL + ' w-auto!'}
+									className={REPORT_CONTROL + ' w-auto!'}
 									onChange={(e) =>
 										setDraft({ ...draft, monthDay: Number(e.target.value) })
 									}
@@ -412,7 +451,7 @@ export function ReportSchedulesSection() {
 							Rapor dönemi
 							<select
 								value={draft.relativePeriod}
-								className={STOCK_CONTROL + ' w-auto!'}
+								className={REPORT_CONTROL + ' w-auto!'}
 								onChange={(e) =>
 									setDraft({ ...draft, relativePeriod: e.target.value })
 								}

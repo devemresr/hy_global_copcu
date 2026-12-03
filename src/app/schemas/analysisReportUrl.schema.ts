@@ -36,7 +36,7 @@ export const analysisReportUrlSchema = z
 			context.addIssue({
 				code: 'custom',
 				message:
-					'Analiz sayfasında filtrelerinizi seçin ve “Rapor bağlantısını kopyala” düğmesinden aldığınız bağlantıyı yapıştırın.',
+					'Analiz sayfasında raporunuzu ve filtrelerinizi seçin; düzenli rapor bağlantısındaki “buraya tıklayın” seçeneğini kullanın.',
 			});
 		}
 		if (

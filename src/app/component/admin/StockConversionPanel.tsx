@@ -1,6 +1,7 @@
 import { BayiPicker } from './BayiPicker';
 import { Trash2, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useHashPanelFocus } from '../../hooks/useHashPanelFocus';
 import { Link, useLocation } from 'react-router';
 import { ArrowRightLeft } from 'lucide-react';
 import { toast } from 'sonner';
@@ -68,6 +69,8 @@ const newRow = (): Row => ({
 export function StockConversionPanel() {
 	const location = useLocation();
 	const [open, setOpen] = useState(location.hash === '#stock-unit-conversion');
+	const panelRef = useRef<HTMLDetailsElement>(null);
+	useHashPanelFocus('stock-unit-conversion', panelRef, setOpen);
 	const data = useStockConversions(open),
 		save = useConvertStock();
 	const [rows, setRows] = useState<Row[]>(() => [newRow()]);
@@ -137,6 +140,8 @@ export function StockConversionPanel() {
 	return (
 		<details
 			id='stock-unit-conversion'
+			ref={panelRef}
+			tabIndex={-1}
 			open={open}
 			onToggle={(event) => setOpen(event.currentTarget.open)}
 			className='min-w-0 scroll-mt-24 rounded-xl border border-border'
