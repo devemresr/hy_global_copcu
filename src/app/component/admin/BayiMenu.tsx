@@ -8,10 +8,63 @@ import {
 	Plus,
 	Square,
 	SquareCheck,
+	Search,
 } from 'lucide-react';
 import { STOCK_CONTROL } from '../../constants/stockStyles.constant';
 export type BayiMenuOption = { id: string; label: string };
 type Option = BayiMenuOption;
+function normalizeName(value: string) {
+	return value
+		.toLocaleLowerCase('tr-TR')
+		.normalize('NFD')
+		.replace(/\p{M}/gu, '')
+		.replaceAll('ı', 'i')
+		.trim();
+}
+function filterOptions(options: Option[], query: string) {
+	const words = normalizeName(query).split(/\s+/);
+	return options.filter((option) => {
+		const label = normalizeName(option.label);
+		return words.every((word) => label.includes(word));
+	});
+}
+function MenuSearch({
+	label,
+	value,
+	change,
+	empty,
+}: {
+	label: string;
+	value: string;
+	change: (query: string) => void;
+	empty: boolean;
+}) {
+	return (
+		<div className='sticky top-0 z-10 bg-modal-bg p-1'>
+			<label className='flex items-center gap-2 rounded-lg border border-border bg-button-bg px-2 focus-within:ring-2 focus-within:ring-emerald-500'>
+				<Search size={16} aria-hidden />
+				<input
+					type='search'
+					autoComplete='off'
+					aria-label={label}
+					placeholder={label}
+					className='h-10 min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm'
+					value={value}
+					onChange={(e) => {
+						const list = e.target.closest<HTMLElement>('[role=menu]');
+						if (list) list.scrollTop = 0;
+						change(e.target.value);
+					}}
+				/>
+			</label>
+			{empty && (
+				<p role='status' className='px-2 py-3 text-sm opacity-80'>
+					Eşleşme bulunamadı.
+				</p>
+			)}
+		</div>
+	);
+}
 const itemClass =
 	'flex min-h-9 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-button-hover-bg focus-visible:bg-button-hover-bg focus-visible:outline-none disabled:cursor-default disabled:opacity-40';
 export function BayiMenu({
@@ -69,6 +122,10 @@ export function BayiMenu({
 		top: number;
 	} | null>(null);
 	const [expanded, setExpanded] = useState(false);
+	const [query, setQuery] = useState('');
+	const [addQuery, setAddQuery] = useState('');
+	const filtered = position ? filterOptions(options, query) : [];
+	const filteredAdd = expanded ? filterOptions(addOptions, addQuery) : [];
 	const width = 260;
 	function close(focus = true) {
 		setPosition(null);
@@ -77,10 +134,12 @@ export function BayiMenu({
 		if (focus) trigger.current?.focus({ preventScroll: true });
 	}
 	function open() {
+		setQuery('');
+		setAddQuery('');
 		const rect = trigger.current?.getBoundingClientRect();
 		if (!rect) return;
 		const height = Math.min(
-			(options.length + 2) * 40 + 12,
+			(options.length + 3) * 40 + 20,
 			360,
 			window.innerHeight - 16,
 		);
@@ -92,7 +151,7 @@ export function BayiMenu({
 		setPosition({
 			left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
 			top,
-			maxHeight: Math.max(100, window.innerHeight - top - 8),
+			maxHeight: Math.min(380, Math.max(100, window.innerHeight - top - 8)),
 			mobile: window.innerWidth < 640,
 		});
 		setExpanded(false);
@@ -100,7 +159,7 @@ export function BayiMenu({
 	useEffect(() => {
 		if (!position) return;
 		menu.current
-			?.querySelector<HTMLButtonElement>('button:not(:disabled)')
+			?.querySelector<HTMLInputElement>('input')
 			?.focus({ preventScroll: true });
 		function outside(event: PointerEvent) {
 			if (
@@ -109,10 +168,19 @@ export function BayiMenu({
 			)
 				close(false);
 		}
+		const initialWidth = window.innerWidth;
 		function dismiss() {
+			// The mobile keyboard changes viewport height during search.
+			if (position?.mobile && window.innerWidth === initialWidth) return;
 			close(false);
 		}
 		function scroll(event: Event) {
+			if (
+				position?.mobile &&
+				menu.current?.contains(document.activeElement) &&
+				document.activeElement instanceof HTMLInputElement
+			)
+				return;
 			if (
 				!(event.target instanceof Node) ||
 				!menu.current?.contains(event.target)
@@ -146,12 +214,12 @@ export function BayiMenu({
 					8,
 					Math.min(
 						anchor.top,
-						window.innerHeight - Math.min(addOptions.length * 40 + 16, 320) - 8,
+						window.innerHeight - Math.min(addOptions.length * 40 + 64, 320) - 8,
 					),
 				),
 			});
 		submenu.current
-			?.querySelector<HTMLButtonElement>('button:not(:disabled)')
+			?.querySelector<HTMLInputElement>('input')
 			?.focus({ preventScroll: true });
 	}, [expanded, position, addOptions.length]);
 	function keyboard(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -165,6 +233,23 @@ export function BayiMenu({
 			close();
 			return;
 		}
+		if (event.target instanceof HTMLInputElement) {
+			if (!['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key)) return;
+			event.preventDefault();
+			event.stopPropagation();
+
+			const root = event.target.closest('[role=menu]');
+			const buttons = [
+				...(root?.querySelectorAll<HTMLButtonElement>('button[data-option]') ??
+					[]),
+			].filter((button) => button.closest('[role=menu]') === root);
+			if (!buttons.length) return;
+			const button = buttons[event.key === 'ArrowUp' ? buttons.length - 1 : 0];
+			if (event.key === 'Enter') {
+				if (!event.nativeEvent.isComposing) button.click();
+			} else button.focus();
+			return;
+		}
 		if (
 			event.key === 'ArrowLeft' &&
 			submenu.current?.contains(event.target as Node)
@@ -176,7 +261,10 @@ export function BayiMenu({
 		}
 		if (event.key === 'ArrowRight' && event.target === addTrigger.current) {
 			event.preventDefault();
-			if (canAdd) setExpanded(true);
+			if (canAdd) {
+				setAddQuery('');
+				setExpanded(true);
+			}
 			return;
 		}
 		if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
@@ -192,6 +280,10 @@ export function BayiMenu({
 		const index = ownButtons.indexOf(
 			document.activeElement as HTMLButtonElement,
 		);
+		if (event.key === 'ArrowUp' && index === 0) {
+			root?.querySelector('input')?.focus();
+			return;
+		}
 		const next =
 			event.key === 'Home'
 				? 0
@@ -271,7 +363,7 @@ export function BayiMenu({
 						style={{
 							position: 'fixed',
 							left: position.left,
-							top: position.top,
+							top: position.mobile ? 'min(10dvh, 48px)' : position.top,
 							width: 'min(260px, calc(100vw - 16px))',
 							zIndex: 100,
 						}}
@@ -281,8 +373,21 @@ export function BayiMenu({
 							id={menuId}
 							aria-label={label}
 							className='overflow-y-auto rounded-xl border border-border bg-modal-bg p-1 text-text shadow-xl'
-							style={{ maxHeight: position.maxHeight }}
+							style={{
+								maxHeight: position.mobile
+									? 'min(48dvh, 380px)'
+									: position.maxHeight,
+							}}
 						>
+							<MenuSearch
+								label={entityType === 'bayi' ? 'Bayi ara' : 'Yatırımcı ara'}
+								value={query}
+								change={(value) => {
+									setQuery(value);
+									setExpanded(false);
+								}}
+								empty={!filtered.length && !!query}
+							/>
 							{(selectedIds ? selectedIds.length > 0 : Boolean(value)) &&
 								onClear && (
 									<button
@@ -294,7 +399,7 @@ export function BayiMenu({
 										Seçimi temizle
 									</button>
 								)}
-							{options.map((option) => {
+							{filtered.map((option) => {
 								const checked = selectedIds
 									? selectedIds.includes(option.id)
 									: value === option.id;
@@ -308,6 +413,7 @@ export function BayiMenu({
 											type='button'
 											role={selectedIds ? 'menuitemcheckbox' : 'menuitemradio'}
 											aria-checked={checked}
+											data-option=''
 											className={itemClass + ' min-w-0 flex-1'}
 											onClick={() => {
 												if (selectedIds) {
@@ -375,7 +481,10 @@ export function BayiMenu({
 										aria-controls={expanded ? menuId + '-more' : undefined}
 										disabled={!canAdd}
 										className={itemClass}
-										onClick={() => setExpanded((current) => !current)}
+										onClick={() => {
+											setAddQuery('');
+											setExpanded((current) => !current);
+										}}
 									>
 										<span className='flex-1'>{addLabel}</span>
 										<ChevronRight
@@ -405,7 +514,13 @@ export function BayiMenu({
 														}
 											}
 										>
-											{addOptions.map((option) => (
+											<MenuSearch
+												label='Eklenecek bayi ara'
+												value={addQuery}
+												change={setAddQuery}
+												empty={!filteredAdd.length && !!addQuery}
+											/>
+											{filteredAdd.map((option) => (
 												<div
 													key={option.id}
 													role='none'
@@ -414,6 +529,7 @@ export function BayiMenu({
 													<button
 														type='button'
 														role='menuitem'
+														data-option=''
 														className={itemClass}
 														onClick={() => {
 															onAdd?.(option.id);

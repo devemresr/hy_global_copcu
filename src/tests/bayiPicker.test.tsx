@@ -266,3 +266,27 @@ it('edits an unselected bayi from its pencil without replacing the selected bayi
 		'Başka bayiden sat',
 	);
 });
+
+it('searches Turkish names without accents, selects on Enter and clears the query on reopen', async () => {
+	const bayiler = [
+		existing,
+		{ ...existing, _id: '000000000000000000000022', name: 'Işık Çarşı' },
+	];
+	mockFetch({ [BAYI_ROUTES.LIST]: () => jsonResponse(200, { bayiler }) });
+	await mount();
+	const trigger = openBayiMenu('Bayi seçin');
+	const search = document.querySelector<HTMLInputElement>(
+		'input[aria-label="Bayi ara"]',
+	)!;
+	expect(document.activeElement).toBe(search);
+	act(() => change(search, 'isik carsi'));
+	expect(document.querySelectorAll('[role=menuitemradio]')).toHaveLength(1);
+	act(() =>
+		search.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+		),
+	);
+	expect(trigger.textContent).toContain('Işık Çarşı');
+	openBayiMenu('Bayi seçin');
+	expect(document.querySelectorAll('[role=menuitemradio]')).toHaveLength(2);
+});

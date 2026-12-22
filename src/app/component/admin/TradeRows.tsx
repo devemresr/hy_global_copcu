@@ -62,7 +62,7 @@ export function TradeRows({
 		<div className='relative w-full min-w-0 max-w-full'>
 			<div
 				id={uniqueId + '-rows'}
-				className='mt-2 divide-y divide-border overflow-hidden rounded-xl border border-border'
+				className='mt-2 divide-y divide-border rounded-xl border border-border'
 			>
 				{lines.map((line, index) => {
 					const showHeaders =
@@ -108,7 +108,8 @@ export function TradeRows({
 														: change,
 											})
 										}
-										disabled={disabled || quantityLocked}
+										disabled={disabled}
+										readOnly={quantityLocked}
 										steppers={
 											line.quantityUnit === 'kg'
 												? [

@@ -1,3 +1,4 @@
+import { ProductSearch } from './ProductSearch';
 import {
 	PURCHASE_MEMORY_SIZES,
 	PURCHASE_PRODUCT_TYPES,
@@ -53,51 +54,50 @@ export function PurchaseProductSelect({
 		choice.requiresMemorySize
 			? `${choice.type}:${choice.memoryGb}`
 			: choice.type;
+	const groups = onSelectType
+		? Object.keys(productTypes)
+				.filter(
+					(type) =>
+						productTypes[type]?.active !== false &&
+						productTypes[type]?.requiresMemorySize &&
+						requiresMemorySize !== false,
+				)
+				.map((type) => ({
+					value: 'all:' + type,
+					label: 'Tüm ' + productTypes[type].label,
+					disabled: !choices.some(
+						(choice) =>
+							choice.type === type &&
+							!used.has(purchaseChoiceKey(choice)) &&
+							purchaseChoiceKey(choice) !== purchaseChoiceKey(value),
+					),
+				}))
+		: [];
 	return (
-		<select
-			id={id ?? `type-${rowNumber - 1}`}
-			aria-label={`${rowNumber}. satır ürün ve bellek`}
-			value={key(value)}
+		<ProductSearch
+			id={id ?? 'type-' + (rowNumber - 1)}
+			label={rowNumber + '. satır ürün ve bellek'}
 			disabled={disabled}
-			className={`h-9 w-full min-w-0 rounded-lg border border-border bg-button-bg px-1.5 py-1 pe-6! text-xs text-text sm:h-auto sm:px-2 sm:py-1 sm:pe-7! sm:text-xs ${className}`}
-			onChange={(event) => {
-				if (event.target.value.startsWith('all:')) {
-					onSelectType?.(event.target.value.slice(4));
+			value={key(value)}
+			className={
+				'h-9 w-full min-w-0 rounded-lg border border-border bg-button-bg px-2 pe-6 text-xs text-text ' +
+				className
+			}
+			options={[
+				...groups,
+				...choices.map((choice) => ({
+					value: key(choice),
+					label: formatPurchaseProduct(choice),
+				})),
+			]}
+			onChange={(selected) => {
+				if (selected.startsWith('all:')) {
+					onSelectType?.(selected.slice(4));
 					return;
 				}
-				const choice = choices.find((item) => key(item) === event.target.value);
+				const choice = choices.find((item) => key(item) === selected);
 				if (choice) onChange(choice);
 			}}
-		>
-			{onSelectType &&
-				Object.keys(productTypes)
-					.filter(
-						(type) =>
-							productTypes[type]?.active !== false &&
-							productTypes[type]?.requiresMemorySize &&
-							requiresMemorySize !== false,
-					)
-					.map((type) => (
-						<option
-							key={type}
-							value={'all:' + type}
-							disabled={
-								!choices.some(
-									(choice) =>
-										choice.type === type &&
-										!used.has(purchaseChoiceKey(choice)) &&
-										purchaseChoiceKey(choice) !== purchaseChoiceKey(value),
-								)
-							}
-						>
-							Tüm {productTypes[type].label}
-						</option>
-					))}
-			{choices.map((choice) => (
-				<option key={key(choice)} value={key(choice)}>
-					{formatPurchaseProduct(choice)}
-				</option>
-			))}
-		</select>
+		/>
 	);
 }

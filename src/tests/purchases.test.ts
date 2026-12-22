@@ -1,5 +1,6 @@
+import { PURCHASE_PRODUCT_TYPE_ORDER } from '../app/constants/purchaseProducts.constant';
 import { chooseBayiOption } from './bayiMenu.helpers';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
@@ -63,6 +64,16 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | undefined;
 let container: HTMLDivElement;
 let client: QueryClient;
+// These fixtures use a catalog with eMCP first. Production order is configurable.
+beforeEach(() => {
+	const order = [...PURCHASE_PRODUCT_TYPE_ORDER];
+	PURCHASE_PRODUCT_TYPE_ORDER.sort(
+		(a, b) => Number(b === 'EMCP') - Number(a === 'EMCP'),
+	);
+	return () => {
+		PURCHASE_PRODUCT_TYPE_ORDER.splice(0, Infinity, ...order);
+	};
+});
 afterEach(() => {
 	localStorage.clear();
 	if (root) act(() => root?.unmount());
@@ -723,6 +734,14 @@ describe('orders page', () => {
 			container.querySelector('[aria-live=polite]')?.textContent,
 		).toContain('700,00');
 		act(() => button('+ Satır ekle').click());
+		const second = container.querySelector<HTMLInputElement>('#type-1-search')!;
+		act(() => second.focus());
+		act(() =>
+			[...container.querySelectorAll<HTMLElement>('[role=option]')]
+				.find((option) => option.textContent === 'eMMC – 8 GB')!
+				.click(),
+		);
+		expect(document.activeElement).toBe(container.querySelector('#count-1'));
 		expect(
 			container.querySelector('[aria-live=polite]')?.textContent,
 		).toContain('740,00');

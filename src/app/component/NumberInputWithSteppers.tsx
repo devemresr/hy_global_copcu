@@ -29,6 +29,7 @@ type Props = {
 	decimalPlaces?: number;
 	disableWheel?: boolean;
 	disabled?: boolean;
+	readOnly?: boolean;
 	describedBy?: string;
 	value: number | '';
 	onChange: Dispatch<SetStateAction<number | ''>>;
@@ -63,6 +64,7 @@ function AdditiveNumberInput({
 	ariaLabel,
 	allowNegative = false,
 	disabled = false,
+	readOnly = false,
 	describedBy,
 	value,
 	onChange,
@@ -89,7 +91,7 @@ function AdditiveNumberInput({
 
 	useEffect(() => {
 		const el = inputRef.current;
-		if (!el || disableWheel) return;
+		if (!el || disableWheel || readOnly) return;
 
 		const handleWheel = (e: WheelEvent) => {
 			if (disabled) return;
@@ -103,7 +105,7 @@ function AdditiveNumberInput({
 
 		el.addEventListener('wheel', handleWheel, { passive: false });
 		return () => el.removeEventListener('wheel', handleWheel);
-	}, [onChange, disabled, disableWheel, allowNegative]);
+	}, [onChange, disabled, readOnly, disableWheel, allowNegative]);
 
 	const handleChange = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -178,13 +180,14 @@ function AdditiveNumberInput({
 			<input
 				aria-label={ariaLabel}
 				disabled={disabled}
+				readOnly={readOnly}
 				aria-describedby={describedBy}
 				className='field-sizing-content min-w-10 bg-transparent outline-none [appearance:textfield]'
 				type='text'
 				value={displayValue}
 				onKeyDown={handleInput}
 				onChange={handleChange}
-				onPaste={handlePaste}
+				onPaste={readOnly ? undefined : handlePaste}
 				onBlur={() => setDraft(null)}
 				inputMode={decimalPlaces ? 'decimal' : 'numeric'}
 				ref={inputRef}
@@ -193,7 +196,7 @@ function AdditiveNumberInput({
 			<div className='flex items-center gap-1'>
 				{steppers.map((stepper) => (
 					<button
-						disabled={disabled}
+						disabled={disabled || readOnly}
 						key={stepper.label}
 						type='button'
 						onClick={() => {

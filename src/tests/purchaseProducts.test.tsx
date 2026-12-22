@@ -36,19 +36,20 @@ describe('order products and units', () => {
 				/>,
 			),
 		);
+		act(() => container.querySelector('input')!.focus());
 		expect(
-			[...container.querySelector('select')!.options].map(
-				(option) => option.value,
+			[...container.querySelectorAll('[role=option]')].map(
+				(item) => item.textContent,
 			),
 		).toEqual([
-			'EMMC:8',
-			'EMCP:8',
-			'EMMC:32',
-			'EMCP:32',
-			'EMMC:128',
-			'EMCP:128',
-			'IPHONE',
-			'TABLET',
+			'eMMC – 8 GB',
+			'eMCP – 8 GB',
+			'eMMC – 32 GB',
+			'eMCP – 32 GB',
+			'eMMC – 128 GB',
+			'eMCP – 128 GB',
+			'iPhone',
+			'Tablet',
 		]);
 	});
 	it.each([false, true])(
@@ -105,25 +106,38 @@ describe('order products and units', () => {
 		document.body.append(container);
 		root = createRoot(container);
 		act(() => root!.render(<Controlled />));
-		const select = container.querySelector('select')!;
-		expect([...select.options].map((option) => option.textContent)).toContain(
-			'eMCP – 8 GB',
-		);
-		expect([...select.options].map((option) => option.textContent)).toContain(
-			'eMMC – 1 TB',
-		);
-		expect(
-			[...select.options].filter((option) => option.value.startsWith('IPHONE')),
-		).toHaveLength(1);
-		expect(
-			[...select.options].find((option) => option.value === 'IPHONE')
-				?.textContent,
-		).toBe('iPhone');
+		const input = container.querySelector('input')!;
+		act(() => input.focus());
+		const choices = [
+			...container.querySelectorAll<HTMLElement>('[role=option]'),
+		];
+		expect(choices.map((item) => item.textContent)).toContain('eMCP – 8 GB');
+		expect(choices.map((item) => item.textContent)).toContain('eMMC – 1 TB');
+		const iphone = choices.filter((item) => item.textContent === 'iPhone');
+		expect(iphone).toHaveLength(1);
+		act(() => iphone[0].click());
+		expect(input.value).toBe('iPhone');
+		const count = document.createElement('input');
+		count.id = 'count-0';
+		container.append(count);
+		act(() => input.focus());
 		act(() => {
-			select.value = 'IPHONE';
-			select.dispatchEvent(new Event('change', { bubbles: true }));
+			Object.getOwnPropertyDescriptor(
+				HTMLInputElement.prototype,
+				'value',
+			)!.set!.call(input, 'p12');
+			input.dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		expect(select.value).toBe('IPHONE');
+		expect(container.querySelector('[role=option]')?.textContent).toBe(
+			'eMCP – 128 GB',
+		);
+		act(() =>
+			input.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+			),
+		);
+		expect(document.activeElement).toBe(count);
+		expect(input.value).toBe('eMCP – 128 GB');
 	});
 	it('requires memory only for memory products, and permits fractions only for weight', () => {
 		const base = {

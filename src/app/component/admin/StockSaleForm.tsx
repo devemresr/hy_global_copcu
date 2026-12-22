@@ -1,3 +1,4 @@
+import { ProductSearch } from './ProductSearch';
 import { BayiPicker } from './BayiPicker';
 import { StockConversionLink } from './StockConversionLink';
 import { TradeRows, type TradeRow } from './TradeRows';
@@ -435,13 +436,13 @@ export function StockSaleForm({
 						productInput={(line, index) => {
 							const row = rows.find((r) => r.id === line.id)!;
 							return (
-								<select
+								<ProductSearch
 									id={'type-' + line.id}
-									aria-label={index + 1 + '. satır ürün ve bellek'}
+									label={index + 1 + '. satır ürün ve bellek'}
 									className={control + ' h-9! w-full! min-w-0'}
 									value={row.key}
-									onChange={(e) => {
-										const p = positions.find((p) => p.key === e.target.value);
+									onChange={(key) => {
+										const p = positions.find((p) => p.key === key);
 										if (p)
 											update(row.id, {
 												key: p.key,
@@ -452,21 +453,28 @@ export function StockSaleForm({
 												revenue: '',
 											});
 									}}
-								>
-									{!available.some((p) => p.key === row.key) && (
-										<option value={row.key} disabled>
-											Seçili ürün artık stokta yok
-										</option>
-									)}
-									{available
-										.filter(
-											(p) =>
-												p.key === row.key || !rows.some((r) => r.key === p.key),
-										)
-										.map((p) => (
-											<option key={p.key} value={p.key}>
-												{formatPurchaseProduct(p)}
-												{' (' +
+									disabled={save.isPending}
+									options={[
+										...(!available.some((p) => p.key === row.key)
+											? [
+													{
+														value: row.key,
+														label: 'Seçili ürün artık stokta yok',
+														disabled: true,
+													},
+												]
+											: []),
+										...available
+											.filter(
+												(p) =>
+													p.key === row.key ||
+													!rows.some((r) => r.key === p.key),
+											)
+											.map((p) => ({
+												value: p.key,
+												label:
+													formatPurchaseProduct(p) +
+													' (' +
 													number(
 														p.quantity *
 															(p.key === row.key && row.unit === 'g'
@@ -477,10 +485,10 @@ export function StockSaleForm({
 													PURCHASE_QUANTITY_UNIT_LABELS[
 														p.key === row.key ? row.unit : p.quantityUnit
 													] +
-													')'}
-											</option>
-										))}
-								</select>
+													')',
+											})),
+									]}
+								/>
 							);
 						}}
 					/>
