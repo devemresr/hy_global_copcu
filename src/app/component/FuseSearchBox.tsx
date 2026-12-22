@@ -218,14 +218,14 @@ export const FuseSearchBox = forwardRef<
 								transform: hintBox ? undefined : 'translateX(-50%)',
 								visibility: hintBox ? 'visible' : 'hidden',
 							}}
-							className='fixed z-50 max-w-56 rounded-md bg-gray-600 px-3 py-2 text-center text-xs text-white shadow-lg'
+							className='fixed z-50 max-w-56 rounded-lg border border-border bg-modal-bg px-3 py-2 text-center text-xs text-text shadow-lg'
 						>
 							<p className='font-medium'>Genişletilmiş arama açık</p>
 							<p className='mt-0.5 opacity-80'>
 								Kapatmak için simgeye tıklayabilirsiniz
 							</p>
 							<div
-								className='absolute bottom-full border-4 border-transparent border-b-gray-600'
+								className='absolute bottom-full border-4 border-transparent border-b-modal-bg'
 								style={{
 									left: hintBox?.arrowLeft ?? '50%',
 									transform: 'translateX(-50%)',

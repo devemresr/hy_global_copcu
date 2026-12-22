@@ -38,14 +38,17 @@ details[open] > summary.admin-collapse-heading > .admin-collapse-icon {
 	--color-text: #fff;
 	--color-bg: #171717;
 	--color-button-bg: #2e2e2e;
-	--color-button-hover-bg: #141415;
-	--color-button-focus-bg: #141415;
+	--color-button-hover-bg: #414449;
+	--color-button-focus-bg: #484c52;
 	--color-footer-bg: #131313;
 	--color-header-bg: #131313;
 	--color-sidebar-bg: #131313;
-	--color-modal-bg: black;
+	--color-modal-bg: #34373c;
 	--color-border: #2a2a2a;
 	--color-heading-text: #e4e4e4;
+}
+.dark :is(.bg-modal-bg, .bg-modal-bg *) {
+	--color-border: #565b62;
 }
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -75,6 +78,11 @@ select:not([multiple])[size='1'] {
 .dark select:not([multiple])[size='1'] {
 	color-scheme: dark;
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.dark select option {
+	background-color: var(--color-modal-bg);
+	color: var(--color-text);
 }
 
 @media (forced-colors: active) {
