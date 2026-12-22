@@ -14,6 +14,13 @@ export default defineConfig({
 	],
 
 	server: {
+		// Keep browser requests on the Vite origin, including LAN and Tailscale.
+		proxy: {
+			'/__dev-api/': {
+				target: 'http://127.0.0.1:3001',
+				rewrite: (path) => path.slice('/__dev-api'.length),
+			},
+		},
 		// Detect Windows-side file edits when Vite runs in WSL.
 		watch: { usePolling: true },
 	},

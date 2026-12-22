@@ -12,7 +12,16 @@ const pathSegment = makeValidator((value) => {
 
 // import.meta.env instead of process.env - envalid works against either,
 // since you pass the source object in explicitly.
-const env = cleanEnv(import.meta.env, {
+const source = import.meta.env;
+const useDevProxy =
+	source.DEV &&
+	source.MODE === 'dev' &&
+	(source.VITE_GATEWAY_URL ?? 'http://localhost:3001') ===
+		'http://localhost:3001';
+const clientEnv = useDevProxy
+	? { ...source, VITE_GATEWAY_URL: window.location.origin + '/__dev-api' }
+	: source;
+const env = cleanEnv(clientEnv, {
 	VITE_ENV: str({
 		choices: ['development', 'production', 'test'],
 		default: 'development',
