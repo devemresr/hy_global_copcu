@@ -8,10 +8,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { LogEventsSection } from '../app/component/admin/LogEventsSection';
+import type { LogEventDto } from '../app/hooks/api/endpoints/useLogEvents';
 
 const query = vi.hoisted(() =>
 	vi.fn(() => ({
-		data: { events: [], total: 0, totalPages: 1 },
+		data: { events: [] as LogEventDto[], total: 0, totalPages: 1 },
 		status: 'success',
 		isPlaceholderData: false,
 	})),
@@ -28,6 +29,44 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 describe('log model search', () => {
+	it('shows trade edits, deletions and conversions in Turkish', () => {
+		const labels = {
+			'stock:purchase_update': 'Alış düzenlendi',
+			'stock:purchase_delete': 'Alış silindi',
+			'stock:sale_update': 'Satış düzenlendi',
+			'stock:sale_delete': 'Satış silindi',
+			'stock:conversion_create': 'Stok birimi dönüştürüldü',
+		};
+		const events = Object.keys(labels).map(
+			(action): LogEventDto => ({
+				action,
+				_id: action,
+				adminUsername: 'tester',
+				createdAt: new Date().toISOString(),
+				entityType: action.includes('purchase')
+					? 'stock_purchase'
+					: action.includes('sale')
+						? 'stock_restock'
+						: 'stock_conversion',
+				entityKey: 'EMCP',
+				entityId: null,
+				fields: [],
+				batchId: null,
+				version: null,
+			}),
+		);
+		query.mockReturnValueOnce({
+			data: { events, total: events.length, totalPages: 1 },
+			status: 'success',
+			isPlaceholderData: false,
+		});
+		container = document.createElement('div');
+		document.body.append(container);
+		root = createRoot(container);
+		act(() => root.render(<LogEventsSection />));
+		for (const label of Object.values(labels))
+			expect(container.textContent).toContain(label);
+	});
 	it('appears only for product logs and never leaves a hidden model filter on other event types', () => {
 		container = document.createElement('div');
 		document.body.append(container);

@@ -39,6 +39,10 @@ const ACTION_LABELS: Record<string, string> = {
 	'finance:category_create': 'Bakiye alt türü eklendi',
 	'finance:category_update': 'Bakiye alt türü güncellendi',
 	'stock:purchase_create': 'Alım / stok girişi kaydedildi',
+	'stock:purchase_update': 'Alış düzenlendi',
+	'stock:purchase_delete': 'Alış silindi',
+	'stock:sale_update': 'Satış düzenlendi',
+	'stock:sale_delete': 'Satış silindi',
 	'stock:restock_complete': 'Tam satış kaydedildi',
 	'stock:restock_partial': 'Kısmi satış kaydedildi',
 	'stock:price_update': 'Satış fiyatı güncellendi',
@@ -68,6 +72,10 @@ const ACTION_KIND: Record<string, ActionKind> = {
 	'finance:category_create': 'create',
 	'finance:category_update': 'update',
 	'stock:purchase_create': 'create',
+	'stock:purchase_update': 'update',
+	'stock:purchase_delete': 'delete',
+	'stock:sale_update': 'update',
+	'stock:sale_delete': 'delete',
 	'stock:restock_complete': 'create',
 	'stock:restock_partial': 'create',
 	'stock:price_update': 'update',
@@ -370,7 +378,7 @@ function LogEventCard({ event }: { event: LogEventDto }) {
 								: event.entityKey}
 					</span>
 				)}
-				<span className='opacity-60'>· {event.adminUsername}</span>
+				<span className='opacity-60'>{event.adminUsername}</span>
 				<span className='ml-auto text-xs opacity-50'>
 					{new Date(event.createdAt).toLocaleString('tr-TR')}
 				</span>
