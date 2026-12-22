@@ -1,3 +1,4 @@
+import { CustomerQuoteCard } from './component/CustomerQuoteCard';
 import './App.css';
 import { HomepagePromotion } from './component/PromotionPopup';
 
@@ -99,6 +100,7 @@ function InventoryPage() {
 	return (
 		<div className=' mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 '>
 			<HomepagePromotion />
+			{data && <CustomerQuoteCard items={data.items} types={catalog.data} />}
 			<section className='pt-8 pb-6 md:pt-12'>
 				<h1 className='text-2xl font-bold text-heading-text md:text-3xl'>
 					{hero.heading}
