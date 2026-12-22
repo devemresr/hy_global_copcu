@@ -6,7 +6,14 @@ import type { PriceUnit } from '../schemas/item.schema';
 import { HintBox } from './InfoTooltip';
 import { flushSync } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, FileDown, ListPlus, Plus, Trash2 } from 'lucide-react';
+import {
+	ChevronDown,
+	FileDown,
+	ListPlus,
+	Plus,
+	Share2,
+	Trash2,
+} from 'lucide-react';
 import whatsappIcon from '../assets/icons/icons8-whatsapp.svg';
 import {
 	customerQuote,
@@ -18,7 +25,13 @@ import {
 } from '../helpers/customerQuote';
 import type { ProductTypeDefinition } from '../constants/purchaseProducts.constant';
 import type { InventoryItemRecord } from '../types';
-import { downloadPdf } from '../helpers/pdf.helper';
+import {
+	createPdfFile,
+	downloadPdf,
+	downloadPdfFile,
+} from '../helpers/pdf.helper';
+
+const pdfName = 'HY-Global-satis-listem.pdf';
 
 const reminderInterval = 3 * 60 * 1000;
 function QuoteReminder({
@@ -132,6 +145,53 @@ export function CustomerQuoteCard({
 		() => customerQuote([...catalog, ...memory], draft),
 		[catalog, memory, draft],
 	);
+	const [prepared, setPrepared] = useState<{
+		quote: typeof quote;
+		file: File;
+	}>();
+	const file = prepared?.quote === quote ? prepared.file : undefined;
+	// Prepare before the tap so the native share sheet retains user activation.
+	useEffect(() => {
+		if (
+			!open ||
+			!quote.ready ||
+			!quote.rows.length ||
+			typeof navigator.share !== 'function' ||
+			typeof navigator.canShare !== 'function'
+		)
+			return;
+		let cancelled = false;
+		const timer = window.setTimeout(async () => {
+			try {
+				const pdf = await createPdfFile(quotePdf(quote), pdfName);
+				if (!cancelled && navigator.canShare({ files: [pdf] }))
+					setPrepared({ quote, file: pdf });
+			} catch {
+				// The download button can still generate a fresh PDF on demand.
+			}
+		}, 350);
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timer);
+		};
+	}, [open, quote]);
+	async function sharePdf(pdf: File) {
+		setBusy(true);
+		setError('');
+		try {
+			await navigator.share({
+				files: [pdf],
+				title: 'HY Global - Satış listem',
+			});
+		} catch (cause) {
+			if ((cause as { name?: string } | null)?.name !== 'AbortError')
+				setError(
+					'PDF paylaşılamadı. PDF’yi indirip mesajınıza ekleyebilirsiniz.',
+				);
+		} finally {
+			setBusy(false);
+		}
+	}
 	function add(key: string) {
 		const index = quote.rows.length;
 		flushSync(() => {
@@ -165,7 +225,8 @@ export function CustomerQuoteCard({
 		setBusy(true);
 		setError('');
 		try {
-			await downloadPdf(quotePdf(quote), 'HY-Global-satis-listem.pdf');
+			if (file) downloadPdfFile(file);
+			else await downloadPdf(quotePdf(quote), pdfName);
 		} catch {
 			setError('PDF hazırlanamadı. Lütfen tekrar deneyin.');
 		} finally {
@@ -399,26 +460,38 @@ export function CustomerQuoteCard({
 							</div>
 							{quote.ready && quote.attach && (
 								<p className='text-xs'>
-									Listeniz uzun. PDF’yi indirip WhatsApp mesajına ekleyin.
+									{file
+										? 'Listeniz uzun. PDF’yi WhatsApp üzerinden paylaşabilirsiniz.'
+										: 'Listeniz uzun. PDF’yi indirip WhatsApp mesajına ekleyin.'}
 								</p>
 							)}
 							{error && <p role='alert'>{error}</p>}
-							<div className='flex flex-wrap items-center gap-2'>
+							<div className='grid grid-cols-2 gap-1.5'>
 								<button
 									type='button'
-									className='flex h-9 items-center gap-1 rounded-xl border border-border px-3 disabled:opacity-50'
+									className='flex h-9 items-center justify-center gap-1 rounded-xl border border-border disabled:opacity-50'
 									disabled={!quote.ready || busy}
 									onClick={() => void download()}
 								>
 									<FileDown size={16} />
-									{busy ? 'Hazırlanıyor…' : 'PDF indir'}
+									PDF indir
 								</button>
+								{file && (
+									<button
+										type='button'
+										className='flex h-9 items-center justify-center gap-1 rounded-xl border border-border disabled:opacity-50'
+										disabled={busy}
+										onClick={() => void sharePdf(file)}
+									>
+										<Share2 size={16} /> PDF paylaş
+									</button>
+								)}
 								<a
 									href={quote.ready ? quote.href : undefined}
 									aria-disabled={!quote.ready}
 									target='_blank'
 									rel='noopener noreferrer'
-									className='flex min-h-9 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-2 py-1 text-center font-semibold text-white hover:bg-emerald-700 aria-disabled:opacity-50'
+									className={`flex min-h-9 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-2 py-1 text-center font-semibold text-white hover:bg-emerald-700 aria-disabled:opacity-50 ${file ? 'col-span-2' : ''}`}
 								>
 									<img src={whatsappIcon} alt='' className='h-5 w-5 shrink-0' />
 									WhatsApp’tan yaz

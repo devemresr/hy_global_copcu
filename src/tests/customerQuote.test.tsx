@@ -1,6 +1,8 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { createPdfFile } from '../app/helpers/pdf.helper';
+vi.mock('../app/helpers/pdf.helper', () => ({ createPdfFile: vi.fn() }));
 import { CustomerQuoteCard } from '../app/component/CustomerQuoteCard';
 import {
 	customerQuote,
@@ -91,6 +93,74 @@ it('adds items by capacity and updates a WhatsApp draft without sending it', () 
 	}
 });
 
+it('shares the current PDF, handles cancellation and keeps download available without file sharing', async () => {
+	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+	sessionStorage.clear();
+	const el = document.createElement('div');
+	document.body.append(el);
+	const root = createRoot(el);
+	const pdf = new File(['pdf'], 'HY-Global-satis-listem.pdf', {
+		type: 'application/pdf',
+	});
+	const share = vi
+		.fn()
+		.mockResolvedValueOnce(undefined)
+		.mockRejectedValueOnce(new DOMException('Cancelled', 'AbortError'))
+		.mockRejectedValueOnce(new Error('Failed'));
+	const canShare = vi.fn().mockReturnValue(true);
+	const button = (text: string) =>
+		[...el.querySelectorAll('button')].find((b) =>
+			b.textContent?.includes(text),
+		);
+	vi.useFakeTimers();
+	try {
+		vi.stubGlobal(
+			'navigator',
+			Object.assign(Object.create(navigator), { share, canShare }),
+		);
+		vi.mocked(createPdfFile).mockResolvedValue(pdf);
+		act(() => root.render(<CustomerQuoteCard items={[item]} />));
+		act(() => el.querySelector('button')!.click());
+		act(() => button('128 GB')!.click());
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(400);
+		});
+		expect(share).not.toHaveBeenCalled();
+		const clickShare = () =>
+			act(async () => {
+				button('PDF paylaş')!.click();
+			});
+		await clickShare();
+		expect(share).toHaveBeenCalledWith(
+			expect.objectContaining({ files: [pdf] }),
+		);
+		await clickShare();
+		expect(el.querySelector('[role=alert]')).toBeNull();
+		await clickShare();
+		expect(el.textContent).toContain('PDF paylaşılamadı');
+		canShare.mockReturnValue(false);
+		const input = el.querySelector<HTMLInputElement>('#quote-quantity-0')!;
+		act(() => {
+			Object.getOwnPropertyDescriptor(
+				HTMLInputElement.prototype,
+				'value',
+			)!.set!.call(input, '3');
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+		expect(button('PDF paylaş')).toBeUndefined();
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(400);
+		});
+		expect(button('PDF paylaş')).toBeUndefined();
+		expect(button('PDF indir')?.disabled).toBe(false);
+	} finally {
+		act(() => root.unmount());
+		el.remove();
+		sessionStorage.clear();
+		vi.unstubAllGlobals();
+		vi.useRealTimers();
+	}
+});
 it('uses the most common public price for a capacity and keeps units separate', () => {
 	const rows = quoteCatalog([
 		item,
