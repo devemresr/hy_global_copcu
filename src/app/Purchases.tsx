@@ -1,3 +1,4 @@
+import { TradeHistory } from './component/admin/TradeHistory';
 import { StockConversionLink } from './component/admin/StockConversionLink';
 import { AdminPageHeading } from './component/admin/AdminPageHeading';
 import { TradeRows } from './component/admin/TradeRows';
@@ -362,7 +363,7 @@ export default function PurchasesPage() {
 					disabled={save.isPending}
 				/>
 				<label className='mb-3 flex flex-wrap items-center gap-2 text-xs'>
-					Zarar kontrolü · son kaç günün satışları?
+					Zarar kontrolü - son kaç günün satışları?
 					<NumberInputWithSteppers
 						id='purchase-comparison-days'
 						ariaLabel='Satış karşılaştırma süresi (gün)'
@@ -541,8 +542,9 @@ export default function PurchasesPage() {
 				)}
 			</section>
 			<Link className={button} to={PAGE_PATHS.ANALYSIS + '?preset=purchases'}>
-				Alış geçmişi ve raporlar · Analiz
+				Alış geçmişi ve raporlar - Analiz
 			</Link>
+			<TradeHistory kind='purchase' />
 		</div>
 	);
 }

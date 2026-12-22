@@ -240,6 +240,7 @@ export function useRecordStockSale() {
 			apiFetch(STOCK_ROUTES.SALES, { method: 'POST', body }),
 		onSuccess: () =>
 			Promise.all([
+				client.invalidateQueries({ queryKey: ['tradeHistory'] }),
 				client.invalidateQueries({ queryKey: ['stock'] }),
 				client.invalidateQueries({ queryKey: ['finance'] }),
 				client.invalidateQueries({ queryKey: ['logEvents'] }),

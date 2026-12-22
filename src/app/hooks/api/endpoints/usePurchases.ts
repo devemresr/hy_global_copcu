@@ -165,6 +165,7 @@ export function useCreatePurchase() {
 					duration: 10000,
 				});
 			return Promise.all([
+				client.invalidateQueries({ queryKey: ['tradeHistory'] }),
 				client.invalidateQueries({ queryKey: ['orders'] }),
 				client.invalidateQueries({ queryKey: ['stock'] }),
 				client.invalidateQueries({ queryKey: ['finance'] }),

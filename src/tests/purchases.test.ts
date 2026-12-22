@@ -55,6 +55,8 @@ const TEST_BAYI = {
 };
 function mockFetch(routes: Parameters<typeof baseMockFetch>[0]) {
 	return baseMockFetch({
+		[PURCHASE_ROUTES.LIST + '/history/purchase']: () =>
+			jsonResponse(200, { rows: [], more: false }),
 		[STOCK_ROUTES.WARNINGS]: () => jsonResponse(200, { warnings: [] }),
 		[BAYI_ROUTES.LIST]: () => jsonResponse(200, { bayiler: [TEST_BAYI] }),
 		...routes,
@@ -862,4 +864,110 @@ it('opens a source purchase by its permanent ID without applying the default dat
 	expect(container.querySelector('[role=status]')!.textContent).toContain(
 		'Alış kaydı: #000081',
 	);
+});
+
+it('sends a deletion code before submitting a purchase deletion', async () => {
+	const path = PURCHASE_ROUTES.LIST + '/history/purchase';
+	const row = {
+		id: '000000000000000000000021',
+		revision: 'r',
+		createdAt: '2026-01-01',
+		name: 'Test',
+		total: 55,
+		lines: [
+			{
+				type: 'EMCP',
+				memoryGb: 8,
+				quantity: 1,
+				quantityUnit: 'piece',
+				total: 55,
+			},
+		],
+	};
+	const calls = mockFetch({
+		[PURCHASE_ROUTES.PRICING]: () =>
+			jsonResponse(200, { prices: { EMCP: { 8: 55 } } }),
+		[path]: () => jsonResponse(200, { rows: [row], more: false }),
+		[path + '/' + row.id + '/code']: () => jsonResponse(200, { sent: true }),
+		[path + '/' + row.id]: () => jsonResponse(200, { success: true }),
+	});
+	await mount(false);
+	act(() => button('Sil').click());
+	await act(async () => button('Doğrulama kodu gönder').click());
+	expect(calls.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(
+		false,
+	);
+	const input = container.querySelector<HTMLInputElement>(
+		'[autocomplete=one-time-code]',
+	)!;
+	act(() => {
+		Object.getOwnPropertyDescriptor(
+			HTMLInputElement.prototype,
+			'value',
+		)!.set!.call(input, '123456');
+		input.dispatchEvent(new Event('input', { bubbles: true }));
+	});
+	await act(async () => button('Kalıcı olarak sil').click());
+	const deletion = calls.mock.calls.find(
+		([, init]) => init?.method === 'DELETE',
+	);
+	expect(JSON.parse(deletion![1]!.body as string)).toEqual({
+		code: '123456',
+		revision: 'r',
+	});
+});
+
+it('prevents unchanged edits and requires confirmation before saving changes', async () => {
+	const path = PURCHASE_ROUTES.LIST + '/history/purchase';
+	const row = {
+		id: TEST_BAYI._id,
+		bayiId: TEST_BAYI._id,
+		revision: 'r',
+		createdAt: '2026-01-01',
+		name: 'Test',
+		total: 55,
+		lines: [
+			{
+				type: 'EMCP',
+				memoryGb: 8,
+				quantity: 1,
+				quantityUnit: 'piece',
+				total: 55,
+			},
+		],
+	};
+	const calls = mockFetch({
+		[PURCHASE_ROUTES.PRICING]: () =>
+			jsonResponse(200, { prices: { EMCP: { 8: 55 } } }),
+		[path]: () => jsonResponse(200, { rows: [row], more: false }),
+		[path + '/' + row.id]: () => jsonResponse(200, { success: true }),
+	});
+	await mount(false);
+	act(() => button('Düzenle').click());
+	expect(button('Kaydet').disabled).toBe(true);
+	const input = container.querySelector<HTMLInputElement>('#count-edit-0')!;
+	function change(value: string) {
+		act(() => {
+			Object.getOwnPropertyDescriptor(
+				HTMLInputElement.prototype,
+				'value',
+			)!.set!.call(input, value);
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+	}
+	change('2');
+	change('1');
+	expect(button('Kaydet').disabled).toBe(true);
+	change('3');
+	act(() => button('Kaydet').click());
+	act(() => button('Düzenlemeye dön').click());
+	expect(calls.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(
+		false,
+	);
+	expect(input.value).toBe('3');
+	act(() => button('Kaydet').click());
+	await act(async () => button('Evet, kaydet').click());
+	expect(
+		calls.mock.calls.filter(([, init]) => init?.method === 'PATCH'),
+	).toHaveLength(1);
 });

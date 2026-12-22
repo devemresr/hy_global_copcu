@@ -1,3 +1,4 @@
+import { TradeHistory } from './component/admin/TradeHistory';
 import { Link } from 'react-router';
 import { useState } from 'react';
 import { PAGE_PATHS } from './constants/pagePaths.constant';
@@ -35,8 +36,9 @@ export default function SalesPage() {
 				/>
 			)}
 			<Link className={STOCK_BUTTON} to={PAGE_PATHS.ANALYSIS + '?preset=sales'}>
-				Satış geçmişi ve raporlar · Analiz
+				Satış geçmişi ve raporlar - Analiz
 			</Link>
+			<TradeHistory kind='sale' />
 		</main>
 	);
 }
