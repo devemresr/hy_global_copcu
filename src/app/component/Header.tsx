@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from 'react-router';
+import { CircuitBoard } from 'lucide-react';
 import { Lottie, type LottieHandle } from 'lottie-react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { AdminHeaderBalance } from './admin/AdminHeaderBalance';
@@ -81,6 +82,18 @@ export function Header({
 						/>
 						<span className='lg:hidden xl:inline'>GLOBAL ÇÖPÇÜ</span>
 					</a>
+					{!isAdminPage && (
+						<a
+							href={PAGE_PATHS.MOTHERBOARDS}
+							aria-current={
+								pathname === PAGE_PATHS.MOTHERBOARDS ? 'page' : undefined
+							}
+							className={`${HEADER_LINK_TEXT} board-header-link inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-2 py-2 font-medium hover:bg-button-hover-bg aria-[current=page]:bg-button-bg sm:px-3`}
+						>
+							<CircuitBoard size={18} aria-hidden />
+							Anakartlar
+						</a>
+					)}
 					<nav
 						aria-label={isAdminPage ? 'Yönetim sayfaları' : 'Site sayfaları'}
 						className={
@@ -133,10 +146,13 @@ export function Header({
 								<a
 									className='flex items-center gap-1 hover:animate-hoverFloatUp md:gap-2'
 									href={whatsappUrl}
+									aria-label='WhatsApp üzerinden iletişime geçin'
 									data-umami-event='whatsapp-click'
 									data-umami-event-location='header'
 								>
-									<span className={HEADER_LINK_TEXT}>
+									<span
+										className={`${HEADER_LINK_TEXT} hidden md:inline lg:hidden 2xl:inline`}
+									>
 										Bizimle İletişime geçin!
 									</span>
 									<div className='h-7 w-7 lg:h-12 lg:w-12'>

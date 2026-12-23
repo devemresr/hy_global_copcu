@@ -52,6 +52,23 @@ details[open] > summary.admin-collapse-heading > .admin-collapse-icon {
 }
 @custom-variant dark (&:where(.dark, .dark *));
 
+@media (prefers-reduced-motion: no-preference) {
+	.board-header-link:not([aria-current]) svg {
+		animation: board-nudge 9s ease-in-out 1s infinite;
+	}
+}
+
+@keyframes board-nudge {
+	0%,
+	12%,
+	100% {
+		transform: none;
+	}
+	6% {
+		transform: translateY(-2px) rotate(-7deg);
+	}
+}
+
 html {
 	background-color: var(--color-bg);
 }

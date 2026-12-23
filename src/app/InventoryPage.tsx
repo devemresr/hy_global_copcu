@@ -1,5 +1,6 @@
 import { CustomerQuoteCard } from './component/CustomerQuoteCard';
 import './App.css';
+import { PAGE_PATHS } from './constants/pagePaths.constant';
 import { HomepagePromotion } from './component/PromotionPopup';
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
@@ -121,6 +122,12 @@ function InventoryPage() {
 						className='rounded-xl bg-button-bg px-4 py-2 font-medium text-text hover:bg-button-hover-bg'
 					>
 						{hero.secondaryCta.label}
+					</a>
+					<a
+						href={PAGE_PATHS.MOTHERBOARDS}
+						className='rounded-xl bg-button-bg px-4 py-2 font-medium text-text hover:bg-button-hover-bg'
+					>
+						Sağlam veya hurda anakart talep edin
 					</a>
 				</div>
 			</section>
