@@ -88,10 +88,15 @@ export function Header({
 							aria-current={
 								pathname === PAGE_PATHS.MOTHERBOARDS ? 'page' : undefined
 							}
-							className={`${HEADER_LINK_TEXT} board-header-link inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-2 py-2 font-medium hover:bg-button-hover-bg aria-[current=page]:bg-button-bg sm:px-3`}
+							className={`${HEADER_LINK_TEXT} board-header-link inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-2 py-2 font-medium hover:bg-button-hover-bg sm:px-3 ${pathname === PAGE_PATHS.MOTHERBOARDS ? 'bg-button-bg' : 'opacity-80'}`}
 						>
 							<CircuitBoard size={18} aria-hidden />
-							Anakartlar
+							<span className='relative'>
+								Anakartlar
+								<span aria-hidden='true' className='board-shimmer'>
+									Anakartlar
+								</span>
+							</span>
 						</a>
 					)}
 					<nav
