@@ -5,6 +5,7 @@ const STAFF_BASE = `/${env.VITE_STAFF_PATH_PREFIX}`;
 // Client-side page routes (App.tsx). API paths live in routes.constant.ts.
 export const PAGE_PATHS = {
 	HOME: '/',
+	MOTHERBOARDS: '/anakartlar',
 	PRICING: '/fiyatlandirma',
 	PAYMENT_CALCULATION: '/paymentCalculation',
 	INFO: '/bilgi',

@@ -1,4 +1,5 @@
 import SalesPage from './Sales';
+import { MotherboardsPage } from './Motherboards';
 import { useProductTypes } from './hooks/api/endpoints/useProductTypes';
 import InventoryPage from './InventoryPage';
 import { Routes, Route, Navigate } from 'react-router';
@@ -42,6 +43,7 @@ export function App() {
 					element={<Navigate to={PAGE_PATHS.PURCHASES} replace />}
 				/>
 				<Route path={PAGE_PATHS.HOME} element={<InventoryPage />} />
+				<Route path={PAGE_PATHS.MOTHERBOARDS} element={<MotherboardsPage />} />
 				<Route path={PAGE_PATHS.PRICING} element={<Pricing />} />
 				<Route path='*' element={<Navigate to={PAGE_PATHS.HOME} replace />} />
 			</Routes>

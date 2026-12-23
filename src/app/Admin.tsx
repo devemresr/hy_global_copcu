@@ -29,6 +29,7 @@ import { useItemRules } from './hooks/useItemRules';
 import { useBulkRuleApproval } from './hooks/useBulkRuleApproval';
 import { findBulkRuleConflicts } from './helpers/adminPageHelpers/itemRules.helper';
 import { LogEventsSection } from './component/admin/LogEventsSection';
+import { MotherboardPanel } from './Motherboards';
 import { MaintenanceSection } from './component/admin/MaintenanceSection';
 import { InventoryBrowser } from './component/InventoryBrowser';
 import {
@@ -672,6 +673,7 @@ function AdminPage() {
 				/>
 			)}
 
+			<MotherboardPanel />
 			<LogEventsSection />
 		</div>
 	);
