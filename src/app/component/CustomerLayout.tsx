@@ -104,7 +104,6 @@ export function CustomerLayout({
 				<Link to={paths.INFO}>Kaynaklar</Link>
 				<Link to={paths.ABOUT}>Hakkımızda</Link>
 				<Link to={paths.TERMS}>Kullanım koşulları</Link>
-				<Link to={paths.PAYMENT_CALCULATION}>Ödeme hesaplama</Link>
 				<a
 					href={whatsappUrl}
 					data-umami-event='whatsapp-click'
