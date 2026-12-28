@@ -1,3 +1,4 @@
+import { CustomerHero } from './component/CustomerHero';
 export type TextSegment = {
 	text: string;
 	bold?: boolean;
@@ -161,23 +162,20 @@ export function MixedText({ parts, className }: MixedTextProps) {
 
 export function TermsPage() {
 	return (
-		<div className='mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8'>
-			<h1 className='mb-6 text-2xl font-bold text-text sm:text-3xl'>
-				Kullanım Koşulları
-			</h1>
-			<div className='flex flex-col gap-6'>
-				{termsAndConditions.map((section) => (
-					<section key={section.title}>
-						<h2 className='mb-1 text-lg font-semibold text-text'>
-							{section.title}
-						</h2>
-						<MixedText
-							parts={section.body}
-							className='text-sm leading-relaxed text-text sm:text-base'
-						/>
-					</section>
+		<div className='gc-wrap gc-page'>
+			<CustomerHero
+				label='Global Çöpçü'
+				title='Kullanım koşulları'
+				description='Web sitesi ve hizmetlerin kullanımına ilişkin koşullar.'
+			/>
+			<article className='gc-paper gc-reading'>
+				{termsAndConditions.map((section, index) => (
+					<details key={section.title} open={index === 0}>
+						<summary>{section.title}</summary>
+						<MixedText parts={section.body} />
+					</details>
 				))}
-			</div>
+			</article>
 		</div>
 	);
 }

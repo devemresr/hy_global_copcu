@@ -1,3 +1,7 @@
+import { CustomerHero } from './component/CustomerHero';
+import { Phone } from 'lucide-react';
+import { displayPhoneNumber, whatsappUrl } from './constants/url.constant';
+import { CustomerBenefits } from './component/CustomerBenefits';
 import { MixedText, type TextSegment } from './Terms';
 
 type AboutSection = {
@@ -100,23 +104,28 @@ const aboutContent: AboutSection[] = [
 
 export function AboutPage() {
 	return (
-		<div className='mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8'>
-			<h1 className='mb-6 text-2xl font-bold text-text sm:text-3xl'>
-				Hakkımızda
-			</h1>
-			<div className='flex flex-col gap-6'>
+		<div className='gc-wrap gc-page'>
+			<CustomerHero
+				label='Hakkımızda'
+				title='Global Çöpçü'
+				description='Hurda telefon anakartlarını ve elektronik parçaları İstanbul Ümraniye’de değerlendirip satın alıyoruz.'
+			/>
+			<CustomerBenefits />
+			<section className='gc-paper gc-contact'>
+				<h2>Bizimle iletişime geçin</h2>
+				<a className='gc-link' href={whatsappUrl}>
+					<Phone size={19} />
+					{displayPhoneNumber}
+				</a>
+			</section>
+			<article className='gc-paper gc-reading'>
 				{aboutContent.map((section) => (
-					<section key={section.title}>
-						<h2 className='mb-1 text-lg font-semibold text-text'>
-							{section.title}
-						</h2>
-						<MixedText
-							parts={section.body}
-							className='text-sm leading-relaxed text-text sm:text-base'
-						/>
-					</section>
+					<details key={section.title}>
+						<summary>{section.title}</summary>
+						<MixedText parts={section.body} />
+					</details>
 				))}
-			</div>
+			</article>
 		</div>
 	);
 }
