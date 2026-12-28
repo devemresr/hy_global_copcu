@@ -1,4 +1,10 @@
-﻿import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+﻿import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from 'react';
 import { ModalCloseButton } from './ModalCloseButton';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { Link } from 'react-router';
@@ -75,6 +81,24 @@ export function CustomerCatalog({
 	} | null>(null);
 	const [detail, setDetail] = useState<InventoryItemRecord | null>(null);
 	const [menu, setMenu] = useState('');
+	const filters = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!menu) return;
+		// A label can blur the trigger before its checkbox receives the click.
+		function closeOutside(event: Event) {
+			if (
+				event.target instanceof Node &&
+				!filters.current?.contains(event.target)
+			)
+				setMenu('');
+		}
+		document.addEventListener('pointerdown', closeOutside, true);
+		document.addEventListener('focusin', closeOutside);
+		return () => {
+			document.removeEventListener('pointerdown', closeOutside, true);
+			document.removeEventListener('focusin', closeOutside);
+		};
+	}, [menu]);
 	const ready = items.length > 0;
 	useLayoutEffect(() => {
 		if (ready && document.activeElement === document.body)
@@ -181,9 +205,7 @@ export function CustomerCatalog({
 					</label>
 					<div
 						className='gc-filters'
-						onBlur={(e) => {
-							if (!e.currentTarget.contains(e.relatedTarget)) setMenu('');
-						}}
+						ref={filters}
 						onKeyDown={(e) => {
 							if (e.key === 'Escape') setMenu('');
 						}}
@@ -209,6 +231,11 @@ export function CustomerCatalog({
 									</button>
 									{menu === f.field && (
 										<fieldset className='gc-options' aria-label={label}>
+											{f === size && (
+												<legend className='gc-capacity-label'>
+													{columns.depolama}
+												</legend>
+											)}
 											<label>
 												<input
 													type='checkbox'
@@ -331,6 +358,9 @@ export function CustomerCatalog({
 											</span>
 										</td>
 										<td>
+											<span className='gc-capacity-label'>
+												{columns.depolama}
+											</span>
 											{depolamaValueFormatter({
 												value: item.depolama,
 												data: item,
