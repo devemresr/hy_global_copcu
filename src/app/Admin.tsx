@@ -465,6 +465,7 @@ function AdminPage() {
 			<AutomaticEmailPreferences />
 			<ReportSchedulesSection />
 			<InventorySnapshotSection />
+			<MotherboardPanel />
 
 			<BulkEditPanel
 				rules={itemRules}
@@ -673,7 +674,6 @@ function AdminPage() {
 				/>
 			)}
 
-			<MotherboardPanel />
 			<LogEventsSection />
 		</div>
 	);
