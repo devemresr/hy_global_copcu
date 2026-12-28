@@ -1,3 +1,5 @@
+import { CustomerLayout } from './CustomerLayout';
+
 import { useState, useLayoutEffect, useMemo, useRef } from 'react';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -77,6 +79,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 		setSidebar(false);
 	}
 
+	if (!isAdminPage) {
+		return (
+			<ThemeContext.Provider value={{ theme }}>
+				<CustomerLayout setTheme={setTheme}>{children}</CustomerLayout>
+			</ThemeContext.Provider>
+		);
+	}
 	return (
 		<div className='flex min-h-screen w-full min-w-0'>
 			<ThemeContext.Provider value={{ theme }}>
