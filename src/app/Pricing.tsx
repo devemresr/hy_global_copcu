@@ -1,5 +1,5 @@
 import { CustomerHero } from './component/CustomerHero';
-import { MapPin, Search } from 'lucide-react';
+import { MapPin, Search, Truck } from 'lucide-react';
 import { Link } from 'react-router';
 import { CustomerBenefits } from './component/CustomerBenefits';
 import { PAGE_PATHS } from './constants/pagePaths.constant';
@@ -83,6 +83,16 @@ export function Pricing() {
 					<p>
 						<MapPin size={16} className='inline' /> İstanbul Ümraniye’de elden
 						teslim alıyoruz.
+					</p>
+					<p>
+						<Truck size={16} className='inline' aria-hidden /> Türkiye’nin her
+						yerinden kargoyla gönderilen ürünleri kabul ediyoruz.
+					</p>
+					<p>
+						Yurtiçi Kargo anlaşma kodumuz{' '}
+						<strong className='select-all tabular-nums text-heading-text'>
+							995193528
+						</strong>
 					</p>
 				</div>
 				<a

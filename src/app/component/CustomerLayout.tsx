@@ -6,7 +6,8 @@
 	type SetStateAction,
 } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import WhatsappIcon from '../assets/icons/icons8-whatsapp.svg?react';
 import { PAGE_PATHS as paths } from '../constants/pagePaths.constant';
 import { whatsappUrl } from '../constants/url.constant';
 import type { Theme } from '../hooks/useTheme';
@@ -79,7 +80,7 @@ export function CustomerLayout({
 							data-umami-event-location='header'
 							aria-label='WhatsApp üzerinden iletişime geçin'
 						>
-							<MessageCircle size={19} />
+							<WhatsappIcon className='size-6 shrink-0' aria-hidden />
 							<span>WhatsApp</span>
 						</a>
 						<button
