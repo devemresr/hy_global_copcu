@@ -9,7 +9,9 @@ import { ModalCloseButton } from './ModalCloseButton';
 import { useModalDismiss } from '../hooks/useModalDismiss';
 import { Link } from 'react-router';
 import {
+	ArrowDown,
 	ArrowRight,
+	ArrowUp,
 	ArrowUpDown,
 	ChevronDown,
 	ChevronLeft,
@@ -37,6 +39,7 @@ import {
 import { HighlightCellRenderer } from './HighlightCellRenderer';
 import { InfoTooltip } from './InfoTooltip';
 import { PRICE_UNIT_LABELS } from '../constants/priceUnits.constant';
+import { useWindowSize } from '../hooks/useWindowSize';
 import { CustomerHero } from './CustomerHero';
 
 const pageSize = 12;
@@ -48,6 +51,12 @@ const columns = {
 	fiyat: 'Alım fiyatı',
 };
 type Field = keyof typeof columns;
+const mobileColumns = {
+	model: 'Anakart kodu',
+	depolama: 'Kapasite',
+	fiyat: 'Fiyat',
+	bellekTipi: 'Tür',
+} satisfies Partial<Record<Field, string>>;
 function compare(a: InventoryItemRecord, b: InventoryItemRecord, field: Field) {
 	if (field === 'depolama')
 		return depolamaComparator(a.depolama, b.depolama, { data: a }, { data: b });
@@ -71,6 +80,11 @@ export function CustomerCatalog({
 	loading: boolean;
 }) {
 	const rows: ExcelRow[] = items;
+	const mobile = useWindowSize().width <= 820;
+	const headers: Partial<Record<Field, string>> = mobile
+		? mobileColumns
+		: columns;
+	const fields = Object.keys(headers) as Field[];
 	const input = useRef<FuseSearchBoxHandle>(null);
 	const catalog = useRef<HTMLElement>(null);
 	const [matches, setMatches] = useState<FuseSearchResults>(null);
@@ -176,33 +190,7 @@ export function CustomerCatalog({
 							{filtered.length.toLocaleString('tr-TR')} model
 						</small>
 					</h2>
-					<label className='gc-mobile-sort'>
-						<ArrowUpDown size={17} />
-						<select
-							aria-label='Sıralama'
-							value={sort ? sort.field + Number(sort.descending) : ''}
-							onChange={(e) => {
-								const value = e.target.value;
-								setPage(1);
-								setSort(
-									value
-										? {
-												field: value.slice(0, -1) as Field,
-												descending: value.endsWith('1'),
-											}
-										: null,
-								);
-							}}
-						>
-							<option value=''>Varsayılan sıralama</option>
-							{Object.entries(columns).map(([field, label]) => (
-								<optgroup label={label} key={field}>
-									<option value={field + '0'}>{label} ↑</option>
-									<option value={field + '1'}>{label} ↓</option>
-								</optgroup>
-							))}
-						</select>
-					</label>
+
 					<div
 						className='gc-filters'
 						ref={filters}
@@ -284,7 +272,7 @@ export function CustomerCatalog({
 					<table aria-label='Bellek kataloğu'>
 						<thead>
 							<tr>
-								{(Object.keys(columns) as Field[]).map((field) => (
+								{fields.map((field) => (
 									<th
 										key={field}
 										aria-sort={
@@ -307,12 +295,12 @@ export function CustomerCatalog({
 												);
 											}}
 										>
-											{columns[field]}
+											{headers[field]}
 											{sort?.field === field ? (
 												sort.descending ? (
-													' ↓'
+													<ArrowDown size={13} />
 												) : (
-													' ↑'
+													<ArrowUp size={13} />
 												)
 											) : (
 												<ArrowUpDown size={13} />
@@ -325,49 +313,44 @@ export function CustomerCatalog({
 						<tbody>
 							{filtered
 								.slice(offset, offset + pageSize)
-								.map(({ item, index, hit }) => (
-									<tr
-										key={index}
-										onClick={(e) => {
-											if (!(e.target as Element).closest('button'))
-												setDetail(item);
-										}}
-									>
-										<td>
-											<Cpu size={17} />
-											<span>
-												<HighlightCellRenderer
-													value={item.model}
-													data={hit}
-													colDef={{ field: 'model' }}
-												/>
-											</span>
-											{item.tooltipText?.trim() && (
-												<InfoTooltip label={item.model + ' model bilgisi'}>
-													{item.tooltipText}
-												</InfoTooltip>
-											)}
-										</td>
-										<td>{item.uretici || '—'}</td>
-										<td>
+								.map(({ item, index, hit }) => {
+									const cells = {
+										model: (
+											<>
+												<Cpu size={17} />
+												<span>
+													<HighlightCellRenderer
+														value={item.model}
+														data={hit}
+														colDef={{ field: 'model' }}
+													/>
+												</span>
+												{item.tooltipText?.trim() && (
+													<InfoTooltip label={item.model + ' model bilgisi'}>
+														{item.tooltipText}
+													</InfoTooltip>
+												)}
+												{mobile && item.uretici && (
+													<small className='gc-brand'>{item.uretici}</small>
+												)}
+											</>
+										),
+										uretici: item.uretici || '—',
+										bellekTipi: (
 											<span
 												className='gc-type'
 												data-type={item.bellekTipi?.toUpperCase()}
 											>
 												{item.bellekTipi?.replace(/^E(MMC|MCP)$/, 'e$1') || '—'}
 											</span>
-										</td>
-										<td>
-											<span className='gc-capacity-label'>
-												{columns.depolama}
-											</span>
-											{depolamaValueFormatter({
+										),
+										depolama:
+											depolamaValueFormatter({
 												value: item.depolama,
 												data: item,
-											}) || '—'}
-										</td>
-										<td>
-											{item.fiyat == null ? (
+											}) || '—',
+										fiyat:
+											item.fiyat == null ? (
 												'—'
 											) : (
 												<>
@@ -377,16 +360,32 @@ export function CustomerCatalog({
 														/ {PRICE_UNIT_LABELS[item.fiyatBirimi ?? 'piece']}
 													</small>
 												</>
-											)}
-											<button
-												aria-label={item.model + ' ayrıntıları'}
-												onClick={() => setDetail(item)}
-											>
-												<ChevronRight size={19} />
-											</button>
-										</td>
-									</tr>
-								))}
+											),
+									};
+									return (
+										<tr
+											key={index}
+											onClick={(e) => {
+												if (!(e.target as Element).closest('button'))
+													setDetail(item);
+											}}
+										>
+											{fields.map((field) => (
+												<td key={field} data-field={field}>
+													{cells[field]}
+													{field === fields[fields.length - 1] && (
+														<button
+															aria-label={item.model + ' ayrıntıları'}
+															onClick={() => setDetail(item)}
+														>
+															<ChevronRight size={19} />
+														</button>
+													)}
+												</td>
+											))}
+										</tr>
+									);
+								})}
 						</tbody>
 					</table>
 					{!filtered.length && (
