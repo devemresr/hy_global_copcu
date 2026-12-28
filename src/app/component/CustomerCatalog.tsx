@@ -128,7 +128,7 @@ export function CustomerCatalog({
 						ref={input}
 						rows={rows}
 						onResultsChange={onResults}
-						placeholder='Model veya parça kodu girin'
+						placeholder='Anakartın üzerindeki kodu girin'
 					/>
 					<button className='gc-action'>
 						Ara <ArrowRight size={17} />

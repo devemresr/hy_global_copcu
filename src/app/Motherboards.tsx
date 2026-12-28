@@ -204,6 +204,7 @@ function BoardForm({ admin = false }: { admin?: boolean }) {
 									type='radio'
 									name='condition'
 									value={value}
+									defaultChecked={!admin && value === 'working'}
 									required
 								/>
 								<ConditionIcon value={value} />
