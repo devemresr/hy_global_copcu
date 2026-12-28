@@ -1,3 +1,4 @@
+import { CustomerHero } from './component/CustomerHero';
 import {
 	defaultRates,
 	TERM_DEPENDENT_RATES,
@@ -87,79 +88,63 @@ export function PaymentCalculator() {
 	const [selected, setSelected] = useState(BANKS[0].name);
 
 	return (
-		<div className='w-screen z-0 bg-bg '>
-			<div className='max-w-200 mx-auto px-4 py-20text-text transition-colors duration-300 '>
-				<div className='p-2 flex items-center justify-between select-none'>
-					<span className='text-text'>Taksit Hesaplama</span>
-				</div>
-				<div
-					className={`justify-between items-center transition-all gap-2 duration-800 ease-in-out mb-4 animate-modal-bounce flex flex-col sm:flex-row`}
-				>
+		<div className='gc-wrap gc-page'>
+			<CustomerHero
+				label='Ödeme'
+				title='Taksit hesaplama'
+				description='Ürün tutarını girin ve aylık ödemeleri karşılaştırın.'
+			/>
+			<div className='gc-paper gc-calculator'>
+				<div className='gc-modes'>
 					{collabButtons.map((btn) => {
 						const isSelected = loanType === btn.key;
 						return (
 							<button
 								key={btn.key}
-								className='relative group w-65 p-2   overflow-hidden rounded-xl shadow-xl bg-button-bg'
+								aria-pressed={isSelected}
 								onClick={() => {
 									setLoanType(btn.key as LoanType);
 								}}
 							>
-								<p className='relative z-10 select-none text-text'>
-									{btn.label}
-								</p>
-								<div
-									className={`absolute top-0 left-0 z-0 w-full h-full bg-button-bg
-        									transition-colors duration-1500 ease-in-out
-        									blur-lg
-        									${btn.bgHover}
-        									${isSelected ? `${btn.bg}` : ''}
-      									`}
-								>
-									<div className='absolute inset-0 z-0 flex'>
-										{btn.shapes.map((shape, i) => (
-											<div
-												key={i}
-												className={`
-										h-full 
-										${shape.flex ?? 'flex-1'}
-										transition-colors duration-1000 ease-in-out
-										${shape.colorHover}
-										${isSelected ? shape.bg : 'bg-gray-400 dark:bg-gray-600'}`}
-											/>
-										))}
-									</div>
-								</div>
+								{btn.label}
 							</button>
 						);
 					})}
 				</div>
-				{loanType === 'merchantPayout' && (
-					<div className='flex items-center gap-3 my-4'>
+				<div className='gc-inputs'>
+					{loanType === 'merchantPayout' && (
+						<div className='gc-field'>
+							<label
+								htmlFor='rateInput'
+								className='w-max select-none text-text'
+							>
+								Faiz oranı
+							</label>
+							<InterestRateInput
+								value={interestRate}
+								onChange={setInterestRate}
+							></InterestRateInput>
+						</div>
+					)}
+					{loanType !== 'merchantPayout' && (
+						<div className='gc-field'>
+							<span>Banka</span>
+							<BankSelect
+								selectedBank={selected}
+								onChange={setSelected}
+								banks={BANKS}
+							></BankSelect>
+						</div>
+					)}
+					<div className='gc-field'>
 						<label htmlFor='numInput' className='w-max select-none text-text'>
-							Faiz Oranı:
+							Ürün fiyatı (₺)
 						</label>
-						<InterestRateInput
-							value={interestRate}
-							onChange={setInterestRate}
-						></InterestRateInput>
+						<NumberInputWithSteppers
+							value={loanAmount}
+							onChange={setLoanAmount}
+						></NumberInputWithSteppers>
 					</div>
-				)}
-				{loanType !== 'merchantPayout' && (
-					<BankSelect
-						selectedBank={selected}
-						onChange={setSelected}
-						banks={BANKS}
-					></BankSelect>
-				)}
-				<div className='flex items-center gap-3 mb-4 mt-4'>
-					<label htmlFor='numInput' className='w-max select-none text-text'>
-						Ürün Fiyatı:
-					</label>
-					<NumberInputWithSteppers
-						value={loanAmount}
-						onChange={setLoanAmount}
-					></NumberInputWithSteppers>
 				</div>
 
 				<InstallmentTable

@@ -1,3 +1,4 @@
+import { CustomerHero } from './component/CustomerHero';
 import { useState, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useLogin } from './hooks/api/endpoints/useAuth';
@@ -23,13 +24,13 @@ export function LoginPage() {
 	}
 
 	return (
-		<div className='flex min-h-[70vh] items-center justify-center px-4 text-text'>
-			<form
-				onSubmit={handleSubmit}
-				className='w-full max-w-sm flex flex-col gap-4 rounded-2xl border-2 border-border bg-button-bg p-6'
-			>
-				<h1 className='text-lg font-semibold'>Yönetici Girişi</h1>
-
+		<div className='gc-wrap gc-page'>
+			<CustomerHero
+				label='Global Çöpçü'
+				title='Yönetici girişi'
+				description='Devam etmek için e-posta adresinizi ve şifrenizi girin.'
+			/>
+			<form onSubmit={handleSubmit} className='gc-paper gc-login'>
 				<label className='flex flex-col gap-1 text-sm'>
 					E-posta
 					<input
@@ -61,7 +62,7 @@ export function LoginPage() {
 				<button
 					type='submit'
 					disabled={isPending}
-					className='rounded-xl border-2 border-border py-2 font-medium transition-colors hover:bg-button-hover-bg disabled:opacity-50'
+					className='gc-action disabled:opacity-50'
 				>
 					{isPending ? 'Giriş yapılıyor...' : 'Giriş yap'}
 				</button>

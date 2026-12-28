@@ -1,3 +1,4 @@
+import { CustomerHero } from './component/CustomerHero';
 import { InfoTooltip } from './component/InfoTooltip';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
@@ -148,8 +149,14 @@ function BoardForm({ admin = false }: { admin?: boolean }) {
 		>
 			<h2 className='flex items-center gap-2 text-lg font-semibold'>
 				<CircuitBoard size={21} />
-				{admin ? 'Anakart ekle' : 'Anakart talep formu'}
+				{admin ? 'Anakart ekle' : 'Yeni talep'}
 			</h2>
+			{!admin && (
+				<p>
+					Listede olmayan modelleri de talep edebilirsiniz. Stokta bulunan
+					ürünlerin fiyat ve satış bilgilerini telefonla ileteceğiz.
+				</p>
+			)}
 			<fieldset
 				disabled={save.isPending}
 				className={
@@ -438,21 +445,17 @@ export function MotherboardsPage() {
 		)
 		.map((b) => ({ ...b, condition: labels[b.condition] }));
 	return (
-		<main className='mx-auto max-w-7xl space-y-5 px-4 py-8 text-text sm:px-6 lg:px-8'>
-			<header>
-				<h1 className='text-2xl font-bold text-heading-text md:text-3xl'>
-					Sağlam ve hurda anakartlar
-				</h1>
-				<p className='mt-3 max-w-3xl opacity-80 md:text-lg'>
-					Telefonunuz için sağlam ya da geri dönüşüm için hurda anakart
-					arıyorsanız talep formunu doldurun. Aradığınız model listede olmasa da
-					talep gönderebilirsiniz. Anakart stokta varsa veya temin edildiğinde
-					sizi arayıp fiyat ve satış detaylarını paylaşacağız.
-				</p>
-			</header>
-			<BoardForm />
-			<RequestHistory />
-			<section className='min-w-0 space-y-3'>
+		<div className='gc-wrap gc-page gc-boards'>
+			<CustomerHero
+				label='Anakartlar'
+				title='Anakart talebi'
+				description='Aradığınız telefon modelini ve anakartın durumunu belirtin. Ürün temin edildiğinde sizi arayalım.'
+			/>
+			<div className='gc-request'>
+				<BoardForm />
+				<RequestHistory />
+			</div>
+			<section className='gc-paper gc-stock space-y-3'>
 				<h2 className='flex items-center gap-2 text-lg font-semibold'>
 					<Package size={20} />
 					Stoktaki anakartlar ({rows.length})
@@ -493,7 +496,7 @@ export function MotherboardsPage() {
 					)}
 				</div>
 			</section>
-		</main>
+		</div>
 	);
 }
 
